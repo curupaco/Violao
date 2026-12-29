@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type ClipboardEvent, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,7 +12,10 @@ import {
 } from 'lucide-react';
 import { ChordSheetRenderer } from '../components/ChordSheetRenderer';
 import { getStoredDefaultFontSize } from '../hooks/usePreferences';
-import { convertChordsOverWordsToChordPro } from '../lib/chordpro';
+import {
+  DEFAULT_STRUMMING_PATTERN,
+  extractMetadataAndCleanCifra,
+} from '../lib/chordpro';
 import {
   createSong,
   deleteSong,
@@ -33,6 +36,14 @@ const SAMPLE_PLACEHOLDER = `{c: Intro}
 [Em]Cole aqui sua cifra em [C]ChordPro
 Ou cole acordes [G]acima da letra e toque em [D]"Converter cifra colada → ChordPro"`;
 
+const STRUMMING_PRESETS = [
+  { label: 'Pop / MPB', pattern: '↓ ↓ ↑ ↑ ↓ ↑' },
+  { label: 'Balada', pattern: '↓ ↓ ↑ ↓ ↑' },
+  { label: 'Rock', pattern: '↓ ↓ ↑ ↓ ↑ ↓' },
+  { label: 'Valsa', pattern: '↓ ↓ ↓' },
+  { label: 'Reggae', pattern: 'x ↓ x ↓' },
+];
+
 export function SongEditorPage({ userId }: SongEditorPageProps) {
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id);
@@ -44,6 +55,7 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [convertedNotice, setConvertedNotice] = useState(false);
+  const [autoFillNotice, setAutoFillNotice] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
 
@@ -95,14 +107,66 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
     };
   }, [id, userId]);
 
+  const applyExtractedCifra = (rawText: string, overwriteExisting: boolean) => {
+    const extracted = extractMetadataAndCleanCifra(rawText);
+    setContent(extracted.chordPro);
+
+    const filled: string[] = [];
+
+    if (extracted.title && (overwriteExisting || !title.trim())) {
+      setTitle(extracted.title);
+      filled.push('Título');
+    }
+    if (extracted.artist && (overwriteExisting || !artist.trim())) {
+      setArtist(extracted.artist);
+      filled.push('Artista');
+    }
+    if (extracted.originalKey && (overwriteExisting || !originalKey.trim())) {
+      setOriginalKey(extracted.originalKey);
+      filled.push('Tom');
+    }
+    if (extracted.capo !== null) {
+      setCapo(extracted.capo);
+      filled.push('Capo');
+    }
+    if (extracted.bpm !== null && (overwriteExisting || !bpm.trim())) {
+      setBpm(String(extracted.bpm));
+      filled.push('BPM');
+    }
+    if (extracted.strummingPattern) {
+      if (overwriteExisting || !strummingPattern.trim()) {
+        setStrummingPattern(extracted.strummingPattern);
+        filled.push('Batida');
+      }
+    } else if (!strummingPattern.trim()) {
+      setStrummingPattern(DEFAULT_STRUMMING_PATTERN);
+      filled.push('Batida sugerida');
+    }
+
+    setConvertedNotice(true);
+    setError(null);
+    setAutoFillNotice(
+      filled.length > 0
+        ? `Preenchido automaticamente: ${filled.join(', ')}.`
+        : 'Cifra convertida para ChordPro.',
+    );
+
+    window.setTimeout(() => setConvertedNotice(false), 3000);
+    window.setTimeout(() => setAutoFillNotice(null), 5000);
+  };
+
+  const handlePaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const pastedText = e.clipboardData.getData('text/plain');
+    if (!pastedText || !pastedText.includes('\n')) return;
+
+    e.preventDefault();
+    applyExtractedCifra(pastedText, !content.trim());
+  };
+
   const handleConvert = () => {
     if (!content.trim()) return;
     try {
-      const converted = convertChordsOverWordsToChordPro(content);
-      setContent(converted);
-      setConvertedNotice(true);
-      setError(null);
-      window.setTimeout(() => setConvertedNotice(false), 3000);
+      applyExtractedCifra(content, false);
     } catch {
       setError('Não foi possível converter o texto. Verifique o formato colado.');
     }
@@ -371,6 +435,18 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
                 placeholder="↓ ↓ ↑ ↑ ↓ ↑"
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/60 focus:outline-none"
               />
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {STRUMMING_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setStrummingPattern(preset.pattern)}
+                    className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-2 py-0.5 text-[11px] text-zinc-400 transition hover:border-amber-500/40 hover:text-amber-300"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -466,12 +542,19 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
               )}
             </div>
 
+            {autoFillNotice && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+                {autoFillNotice}
+              </div>
+            )}
+
             {activeTab === 'edit' ? (
               <textarea
                 rows={16}
                 required
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
+                onPaste={handlePaste}
                 placeholder={SAMPLE_PLACEHOLDER}
                 spellCheck={false}
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 font-mono text-sm leading-relaxed text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/60 focus:outline-none"

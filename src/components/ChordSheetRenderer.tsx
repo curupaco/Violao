@@ -56,8 +56,13 @@ export function ChordSheetRenderer({
           );
         }
 
+        const lineHasLyrics = line.pairs.some((p) => p.lyrics.trim().length > 0);
+
         return (
-          <div key={lineIdx} className="chord-sheet-line">
+          <div
+            key={lineIdx}
+            className={`chord-sheet-line ${lineHasLyrics ? '' : 'gap-x-3'}`}
+          >
             {line.pairs.map((pair, pairIdx) => (
               <span key={pairIdx} className="chord-pair">
                 {pair.chord && onChordClick ? (
@@ -73,9 +78,11 @@ export function ChordSheetRenderer({
                     {pair.chord ? pair.chord : '\u00A0'}
                   </span>
                 )}
-                <span className="chord-lyrics">
-                  {pair.lyrics ? pair.lyrics : '\u00A0'}
-                </span>
+                {lineHasLyrics && (
+                  <span className="chord-lyrics">
+                    {pair.lyrics ? pair.lyrics : '\u00A0'}
+                  </span>
+                )}
               </span>
             ))}
           </div>
