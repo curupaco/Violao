@@ -70,20 +70,28 @@ const UI_NOISE_LINES = new Set([
   'diagramas',
 ]);
 
+function sanitizeRawText(text: string): string {
+  return text
+    .replace(/\r\n|\r|\u000B|\u000C|\u2028|\u2029/g, '\n')
+    .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
+    .replace(/[\u200B-\u200F\u2060\uFEFF\u00AD\u034F]/g, '');
+}
+
 /**
  * Remove blocos de CSS inline colados ao copiar cifras de páginas web/impressão,
  * preservando diretivas ChordPro como {c: Refrão}.
  */
 export function stripInlineCssJunk(text: string): string {
-  const cleaned = text.replace(
+  const sanitized = sanitizeRawText(text);
+  const cleaned = sanitized.replace(
     /(?:^|\s)[a-zA-Z0-9_.,#*:>\s-]+\{[^{}]*(?:!important|color:|background:|margin:|padding:|font-weight:|text-decoration:|mso-)[^{}]*\}/gi,
-    ' ',
+    '\n',
   );
   return cleaned
     .split('\n')
     .map((line) => line.replace(/^\s+/, (ws) => (line.trim() ? ws : '')))
     .join('\n')
-    .replace(/^\s+/, '');
+    .replace(/^\n+/, '');
 }
 
 /**
@@ -162,11 +170,12 @@ function isChordOnlyLine(line: string): boolean {
 }
 
 function mergeChordLineIntoLyrics(chordLine: string, lyricsLine: string): string {
+  const expandedChordLine = chordLine.replace(/\t/g, '    ');
   const chordTokens: Array<{ chord: string; col: number }> = [];
   const regex = /\S+/g;
   let match: RegExpExecArray | null;
 
-  while ((match = regex.exec(chordLine)) !== null) {
+  while ((match = regex.exec(expandedChordLine)) !== null) {
     const core = stripOuterParens(match[0]);
     if (core && isValidChordToken(core)) {
       let col = match.index;
