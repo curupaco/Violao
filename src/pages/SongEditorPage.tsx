@@ -1,41 +1,29 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
-  AlertTriangle,
   ArrowLeft,
   Check,
-  Download,
   Eye,
   FileCode2,
-  Link2,
   Loader2,
   Save,
-  Sparkles,
   Trash2,
   Wand2,
 } from 'lucide-react';
 import { ChordSheetRenderer } from '../components/ChordSheetRenderer';
 import { getStoredDefaultFontSize } from '../hooks/usePreferences';
 import { convertChordsOverWordsToChordPro } from '../lib/chordpro';
-import { importFromCifraClub } from '../services/cifraclubService';
 import {
   createSong,
   deleteSong,
   getCachedSongById,
-  getCachedSongs,
   getSong,
-  listSongs,
   updateSong,
 } from '../services/songsService';
-import type { Song, SongStatus } from '../types/song';
+import type { SongStatus } from '../types/song';
 
 interface SongEditorPageProps {
   userId: string;
-}
-
-interface ImportBanner {
-  tone: 'simplified' | 'original';
-  text: string;
 }
 
 const SAMPLE_PLACEHOLDER = `{c: Intro}
@@ -44,14 +32,6 @@ const SAMPLE_PLACEHOLDER = `{c: Intro}
 {c: Estrofe}
 [Em]Cole aqui sua cifra em [C]ChordPro
 Ou cole acordes [G]acima da letra e toque em [D]"Converter cifra colada → ChordPro"`;
-
-function normalizeForDuplicateCheck(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
 
 export function SongEditorPage({ userId }: SongEditorPageProps) {
   const { id } = useParams<{ id: string }>();
@@ -64,12 +44,6 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [convertedNotice, setConvertedNotice] = useState(false);
-
-  const [importUrl, setImportUrl] = useState('');
-  const [importing, setImporting] = useState(false);
-  const [importError, setImportError] = useState<string | null>(null);
-  const [importBanner, setImportBanner] = useState<ImportBanner | null>(null);
-  const [duplicateSong, setDuplicateSong] = useState<Song | null>(null);
 
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
 
@@ -120,86 +94,6 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
       active = false;
     };
   }, [id, userId]);
-
-  const checkDuplicateInRepertoire = async (
-    importedTitle: string,
-    importedArtist: string,
-  ) => {
-    let songs = getCachedSongs(userId);
-    if (songs.length === 0) {
-      const res = await listSongs(userId);
-      songs = res.songs;
-    }
-
-    const normTitle = normalizeForDuplicateCheck(importedTitle);
-    const normArtist = normalizeForDuplicateCheck(importedArtist);
-
-    const found = songs.find(
-      (s) =>
-        s.id !== id &&
-        normalizeForDuplicateCheck(s.title) === normTitle &&
-        normalizeForDuplicateCheck(s.artist) === normArtist,
-    );
-
-    setDuplicateSong(found ?? null);
-  };
-
-  const handleImportCifraClub = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!importUrl.trim()) {
-      setImportError('Cole o link de uma música do Cifra Club.');
-      return;
-    }
-
-    setImporting(true);
-    setImportError(null);
-    setImportBanner(null);
-    setDuplicateSong(null);
-    setError(null);
-
-    try {
-      const result = await importFromCifraClub(importUrl);
-
-      setTitle(result.title);
-      setArtist(result.artist);
-      setOriginalKey(result.originalKey ?? '');
-      setCapo(result.capo);
-      setContent(result.chordPro);
-
-      // Mescla tags sugeridas com as existentes sem duplicar
-      const existingTags = tagsInput
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean);
-      const mergedTags = Array.from(
-        new Set([...existingTags, ...result.suggestedTags]),
-      );
-      setTagsInput(mergedTags.join(', '));
-
-      setImportBanner(
-        result.isSimplified
-          ? {
-              tone: 'simplified',
-              text: 'Versão simplificada importada do Cifra Club.',
-            }
-          : {
-              tone: 'original',
-              text: 'Versão original importada (esta música não possui versão simplificada no Cifra Club).',
-            },
-      );
-
-      setActiveTab('preview');
-      void checkDuplicateInRepertoire(result.title, result.artist);
-    } catch (err) {
-      setImportError(
-        err instanceof Error
-          ? err.message
-          : 'Não foi possível importar a cifra do Cifra Club.',
-      );
-    } finally {
-      setImporting(false);
-    }
-  };
 
   const handleConvert = () => {
     if (!content.trim()) return;
@@ -340,98 +234,6 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
       </header>
 
       <main className="mx-auto max-w-2xl space-y-5 px-4 py-5">
-        {/* Card de Importação do Cifra Club (formulário independente) */}
-        <section className="space-y-3 rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-4">
-          <div className="flex items-center gap-2">
-            <Link2 className="h-4 w-4 text-amber-400" />
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-              Importar do Cifra Club
-            </h2>
-          </div>
-
-          <form
-            onSubmit={handleImportCifraClub}
-            className="flex flex-col gap-2 sm:flex-row"
-          >
-            <input
-              type="url"
-              value={importUrl}
-              onChange={(e) => setImportUrl(e.target.value)}
-              placeholder="Cole o link da música (ex: cifraclub.com.br/artista/musica/)"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/60 focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={importing || !importUrl.trim()}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/25 disabled:opacity-50"
-            >
-              {importing ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Buscando...
-                </>
-              ) : (
-                <>
-                  <Download className="h-3.5 w-3.5" />
-                  Importar
-                </>
-              )}
-            </button>
-          </form>
-
-          {importError && (
-            <div
-              role="alert"
-              className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300"
-            >
-              {importError}
-            </div>
-          )}
-
-          {importBanner && (
-            <div
-              className={[
-                'flex items-center gap-2 rounded-xl border px-3 py-2 text-xs',
-                importBanner.tone === 'simplified'
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                  : 'border-zinc-700 bg-zinc-800/70 text-zinc-300',
-              ].join(' ')}
-            >
-              <Sparkles className="h-3.5 w-3.5 shrink-0" />
-              <span>{importBanner.text}</span>
-            </div>
-          )}
-
-          {duplicateSong && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-                <span>
-                  Esta música já está no seu repertório (
-                  <strong>
-                    {duplicateSong.title} — {duplicateSong.artist}
-                  </strong>
-                  ).
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Link
-                  to={`/songs/${duplicateSong.id}`}
-                  className="rounded-lg border border-amber-500/30 bg-zinc-950/60 px-2.5 py-1 font-medium text-amber-300 hover:bg-zinc-900"
-                >
-                  Abrir cifra
-                </Link>
-                <Link
-                  to={`/songs/${duplicateSong.id}/edit`}
-                  className="rounded-lg border border-amber-500/30 bg-zinc-950/60 px-2.5 py-1 font-medium text-amber-300 hover:bg-zinc-900"
-                >
-                  Editar existente
-                </Link>
-              </div>
-            </div>
-          )}
-        </section>
-
         <form id="song-editor-form" onSubmit={handleSubmit} className="space-y-5">
           {error && (
             <div

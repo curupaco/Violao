@@ -8,6 +8,7 @@ import { RepertoirePage } from './pages/RepertoirePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SongEditorPage } from './pages/SongEditorPage';
 import { SongReaderPage } from './pages/SongReaderPage';
+import { TunerPage } from './pages/TunerPage';
 
 export function App() {
   const { user, loading, isConfigured, signIn, signOut } = useAuth();
@@ -38,15 +39,7 @@ export function App() {
           path="/songs/:id/edit"
           element={<SongEditorPage userId={user.id} />}
         />
-        <Route
-          path="/tuner"
-          element={
-            <ComingSoonPage
-              title="Afinador"
-              description="Afinador cromático pelo microfone para conferir as cordas antes do treino."
-            />
-          }
-        />
+        <Route path="/tuner" element={<TunerPage />} />
         <Route
           path="/exercises"
           element={

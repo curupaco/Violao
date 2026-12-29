@@ -1,0 +1,217 @@
+import type { ChordDiagramData } from '../lib/chordDiagrams';
+
+interface ChordDiagramProps {
+  diagram: ChordDiagramData;
+  size?: 'sm' | 'lg';
+}
+
+const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
+
+export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
+  const isLarge = size === 'lg';
+
+  // Coordenadas internas do SVG (escalam perfeitamente)
+  const leftPad = 24;
+  const rightPad = 14;
+  const topPad = 22;
+  const bottomPad = 18;
+  const stringGap = 15;
+  const fretGap = 19;
+  const numFrets = 4;
+
+  const gridWidth = stringGap * 5;
+  const gridHeight = fretGap * numFrets;
+  const viewWidth = leftPad + gridWidth + rightPad;
+  const viewHeight = topPad + gridHeight + bottomPad;
+
+  const stringX = (idx: number) => leftPad + idx * stringGap;
+  const fretY = (relativeFret: number) => topPad + relativeFret * fretGap;
+
+  const { frets, fingers, barres = [], baseFret } = diagram;
+
+  // Mapa para ocultar bolinhas individuais que já fazem parte de uma pestana na mesma casa
+  const barreCoverSet = new Set<string>();
+  for (const b of barres) {
+    for (let s = b.fromString; s <= b.toString; s++) {
+      if (frets[s] === b.fret) {
+        barreCoverSet.add(`${s}:${b.fret}`);
+      }
+    }
+  }
+
+  return (
+    <svg
+      viewBox={`0 0 ${viewWidth} ${viewHeight}`}
+      className={isLarge ? 'w-52 h-auto select-none' : 'w-[104px] h-auto select-none'}
+      role="img"
+      aria-label={`Diagrama do acorde ${diagram.name}`}
+    >
+      {/* Indicador de casa inicial quando não é a 1ª casa */}
+      {baseFret > 1 && (
+        <text
+          x={leftPad - 6}
+          y={topPad + fretGap * 0.68}
+          textAnchor="end"
+          fill="#fbbf24"
+          fontSize="10"
+          fontWeight="700"
+          fontFamily="ui-monospace, SFMono-Regular, monospace"
+        >
+          {baseFret}ª
+        </text>
+      )}
+
+      {/* Símbolos acima do braço: X (abafada) e O (solta) */}
+      {frets.map((fret, idx) => {
+        const cx = stringX(idx);
+        const cy = topPad - 10;
+
+        if (fret === -1) {
+          return (
+            <g key={`top-${idx}`} stroke="#71717a" strokeWidth="1.6" strokeLinecap="round">
+              <line x1={cx - 3.2} y1={cy - 3.2} x2={cx + 3.2} y2={cy + 3.2} />
+              <line x1={cx + 3.2} y1={cy - 3.2} x2={cx - 3.2} y2={cy + 3.2} />
+            </g>
+          );
+        }
+
+        if (fret === 0) {
+          return (
+            <circle
+              key={`top-${idx}`}
+              cx={cx}
+              cy={cy}
+              r={3.5}
+              fill="none"
+              stroke="#a1a1aa"
+              strokeWidth="1.5"
+            />
+          );
+        }
+
+        return null;
+      })}
+
+      {/* Pestana superior (nut) ou linha da casa base */}
+      <line
+        x1={leftPad}
+        y1={topPad}
+        x2={leftPad + gridWidth}
+        y2={topPad}
+        stroke={baseFret === 1 ? '#e4e4e7' : '#52525b'}
+        strokeWidth={baseFret === 1 ? 3.5 : 1.2}
+        strokeLinecap="round"
+      />
+
+      {/* Linhas das casas (trastes) */}
+      {Array.from({ length: numFrets }, (_, i) => i + 1).map((f) => (
+        <line
+          key={`fret-${f}`}
+          x1={leftPad}
+          y1={fretY(f)}
+          x2={leftPad + gridWidth}
+          y2={fretY(f)}
+          stroke="#3f3f46"
+          strokeWidth="1.1"
+        />
+      ))}
+
+      {/* Cordas (espessura sutilmente decrescente da 6ª para a 1ª) */}
+      {STRING_NAMES.map((label, idx) => {
+        const x = stringX(idx);
+        const strokeWidth = 1.65 - idx * 0.14;
+        return (
+          <g key={`str-${idx}`}>
+            <line
+              x1={x}
+              y1={topPad}
+              x2={x}
+              y2={topPad + gridHeight}
+              stroke="#52525b"
+              strokeWidth={strokeWidth}
+            />
+            <text
+              x={x}
+              y={topPad + gridHeight + 13}
+              textAnchor="middle"
+              fill="#71717a"
+              fontSize="8.5"
+              fontFamily="ui-monospace, SFMono-Regular, monospace"
+            >
+              {label}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Pestanas (barres) */}
+      {barres.map((barre, bIdx) => {
+        const relFret = barre.fret - baseFret + 1;
+        if (relFret < 1 || relFret > numFrets) return null;
+
+        const x1 = stringX(barre.fromString) - 5.5;
+        const x2 = stringX(barre.toString) + 5.5;
+        const cy = topPad + (relFret - 0.5) * fretGap;
+        const height = 11.5;
+
+        return (
+          <g key={`barre-${bIdx}`}>
+            <rect
+              x={x1}
+              y={cy - height / 2}
+              width={x2 - x1}
+              height={height}
+              rx={height / 2}
+              fill="#f59e0b"
+            />
+            {barre.finger && (
+              <text
+                x={(x1 + x2) / 2}
+                y={cy + 3}
+                textAnchor="middle"
+                fill="#09090b"
+                fontSize="8.5"
+                fontWeight="800"
+                fontFamily="ui-sans-serif, system-ui, sans-serif"
+              >
+                {barre.finger}
+              </text>
+            )}
+          </g>
+        );
+      })}
+
+      {/* Dedos individuais */}
+      {frets.map((fret, idx) => {
+        if (fret <= 0) return null;
+        if (barreCoverSet.has(`${idx}:${fret}`)) return null;
+
+        const relFret = fret - baseFret + 1;
+        if (relFret < 1 || relFret > numFrets) return null;
+
+        const cx = stringX(idx);
+        const cy = topPad + (relFret - 0.5) * fretGap;
+        const finger = fingers[idx];
+
+        return (
+          <g key={`dot-${idx}`}>
+            <circle cx={cx} cy={cy} r={6} fill="#fbbf24" />
+            {finger > 0 && (
+              <text
+                x={cx}
+                y={cy + 3}
+                textAnchor="middle"
+                fill="#09090b"
+                fontSize="8.5"
+                fontWeight="800"
+                fontFamily="ui-sans-serif, system-ui, sans-serif"
+              >
+                {finger}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

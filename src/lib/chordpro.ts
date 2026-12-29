@@ -195,3 +195,28 @@ export function transposeKey(
   const nextIndex = (((index + steps) % 12) + 12) % 12;
   return `${SHARP_NOTES[nextIndex]}${suffix}`;
 }
+
+/**
+ * Extrai os acordes únicos presentes nas linhas já parseadas da música,
+ * preservando a ordem da primeira aparição.
+ */
+export function extractUniqueChords(lines: ParsedLine[]): string[] {
+  const seen = new Set<string>();
+  const chords: string[] = [];
+
+  for (const line of lines) {
+    if (line.type !== 'chords') continue;
+    for (const pair of line.pairs) {
+      const raw = pair.chord.trim();
+      if (!raw) continue;
+      for (const token of raw.split(/\s+/)) {
+        if (token && !seen.has(token)) {
+          seen.add(token);
+          chords.push(token);
+        }
+      }
+    }
+  }
+
+  return chords;
+}

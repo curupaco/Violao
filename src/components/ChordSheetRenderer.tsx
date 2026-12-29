@@ -5,12 +5,14 @@ interface ChordSheetRendererProps {
   content: string;
   transposeSteps?: number;
   fontSize?: number;
+  onChordClick?: (chord: string) => void;
 }
 
 export function ChordSheetRenderer({
   content,
   transposeSteps = 0,
   fontSize = 16,
+  onChordClick,
 }: ChordSheetRendererProps) {
   const lines = useMemo(
     () => parseChordPro(content, transposeSteps),
@@ -58,9 +60,19 @@ export function ChordSheetRenderer({
           <div key={lineIdx} className="chord-sheet-line">
             {line.pairs.map((pair, pairIdx) => (
               <span key={pairIdx} className="chord-pair">
-                <span className="chord-symbol">
-                  {pair.chord ? pair.chord : '\u00A0'}
-                </span>
+                {pair.chord && onChordClick ? (
+                  <button
+                    type="button"
+                    onClick={() => onChordClick(pair.chord)}
+                    className="chord-symbol cursor-pointer text-left hover:text-amber-300 focus:outline-none"
+                  >
+                    {pair.chord}
+                  </button>
+                ) : (
+                  <span className="chord-symbol">
+                    {pair.chord ? pair.chord : '\u00A0'}
+                  </span>
+                )}
                 <span className="chord-lyrics">
                   {pair.lyrics ? pair.lyrics : '\u00A0'}
                 </span>

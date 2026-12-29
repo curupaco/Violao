@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { ChordSheetRenderer } from '../components/ChordSheetRenderer';
+import { SongChordsBar } from '../components/SongChordsBar';
 import { useAutoScroll } from '../hooks/useAutoScroll';
 import {
   getStoredDefaultFontSize,
@@ -19,7 +20,11 @@ import {
   MIN_FONT_SIZE,
 } from '../hooks/usePreferences';
 import { useWakeLock } from '../hooks/useWakeLock';
-import { transposeKey } from '../lib/chordpro';
+import {
+  extractUniqueChords,
+  parseChordPro,
+  transposeKey,
+} from '../lib/chordpro';
 import {
   getCachedSongById,
   getSong,
@@ -49,6 +54,7 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
     getStoredDefaultFontSize(),
   );
   const [savingTranspose, setSavingTranspose] = useState(false);
+  const [selectedChord, setSelectedChord] = useState<string | null>(null);
 
   // Mantém a tela acesa automaticamente durante a leitura
   const wakeLock = useWakeLock(true);
@@ -136,6 +142,16 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
       Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, prev + delta)),
     );
   };
+
+  const songContent = song?.content ?? '';
+  const parsedLines = useMemo(
+    () => parseChordPro(songContent, transposeSteps),
+    [songContent, transposeSteps],
+  );
+  const songChords = useMemo(
+    () => extractUniqueChords(parsedLines),
+    [parsedLines],
+  );
 
   if (loading) {
     return (
@@ -247,10 +263,16 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
 
       {/* Corpo da cifra */}
       <main className="mx-auto max-w-3xl px-4 py-5">
+        <SongChordsBar
+          chords={songChords}
+          selectedChord={selectedChord}
+          onSelectChord={setSelectedChord}
+        />
         <ChordSheetRenderer
           content={song.content}
           transposeSteps={transposeSteps}
           fontSize={fontSize}
+          onChordClick={setSelectedChord}
         />
       </main>
 

@@ -68,3 +68,8 @@ create policy "Users can delete their own songs"
   on public.songs
   for delete
   using (auth.uid() = user_id);
+
+-- Permissões explícitas para a role authenticated (necessário em projetos novos do Supabase)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.songs to authenticated;
+grant execute on function public.set_songs_updated_at() to authenticated;

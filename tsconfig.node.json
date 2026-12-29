@@ -16,5 +16,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "shared/**/*.ts", "functions/**/*.ts"]
+  "include": ["vite.config.ts"]
 }
