@@ -2,13 +2,18 @@ import type { ChordDiagramData } from '../lib/chordDiagrams';
 
 interface ChordDiagramProps {
   diagram: ChordDiagramData;
-  size?: 'sm' | 'lg';
+  size?: 'xs' | 'sm' | 'lg';
 }
 
 const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
 
 export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
-  const isLarge = size === 'lg';
+  const sizeClass =
+    size === 'lg'
+      ? 'w-52 h-auto select-none'
+      : size === 'xs'
+        ? 'w-[78px] sm:w-[86px] h-auto select-none'
+        : 'w-[100px] h-auto select-none';
 
   // Coordenadas internas do SVG (escalam perfeitamente)
   const leftPad = 24;
@@ -42,7 +47,7 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
   return (
     <svg
       viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-      className={isLarge ? 'w-52 h-auto select-none' : 'w-[104px] h-auto select-none'}
+      className={sizeClass}
       role="img"
       aria-label={`Diagrama do acorde ${diagram.name}`}
     >

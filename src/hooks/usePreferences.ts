@@ -44,3 +44,80 @@ export function useDefaultFontSize() {
     updateDefaultFontSize,
   };
 }
+
+export type ChordsViewMode = 'all' | 'row' | 'hidden';
+export type ChordsDockPosition = 'top' | 'bottom';
+
+const CHORDS_VIEW_MODE_KEY = 'violao:chords_view_mode';
+const CHORDS_DOCK_POSITION_KEY = 'violao:chords_dock_position';
+
+function getStoredChordsViewMode(): ChordsViewMode {
+  try {
+    const raw = localStorage.getItem(CHORDS_VIEW_MODE_KEY);
+    if (raw === 'all' || raw === 'row' || raw === 'hidden') {
+      return raw;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'all';
+}
+
+function getStoredChordsDockPosition(): ChordsDockPosition {
+  try {
+    const raw = localStorage.getItem(CHORDS_DOCK_POSITION_KEY);
+    if (raw === 'top' || raw === 'bottom') {
+      return raw;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'top';
+}
+
+export function useChordsBarPreferences() {
+  const [viewMode, setViewModeState] = useState<ChordsViewMode>(() =>
+    getStoredChordsViewMode(),
+  );
+  const [dockPosition, setDockPositionState] = useState<ChordsDockPosition>(() =>
+    getStoredChordsDockPosition(),
+  );
+
+  const setViewMode = useCallback((mode: ChordsViewMode) => {
+    setViewModeState(mode);
+    try {
+      localStorage.setItem(CHORDS_VIEW_MODE_KEY, mode);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const setDockPosition = useCallback((pos: ChordsDockPosition) => {
+    setDockPositionState(pos);
+    try {
+      localStorage.setItem(CHORDS_DOCK_POSITION_KEY, pos);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleDockPosition = useCallback(() => {
+    setDockPositionState((prev) => {
+      const next: ChordsDockPosition = prev === 'top' ? 'bottom' : 'top';
+      try {
+        localStorage.setItem(CHORDS_DOCK_POSITION_KEY, next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  return {
+    viewMode,
+    setViewMode,
+    dockPosition,
+    setDockPosition,
+    toggleDockPosition,
+  };
+}

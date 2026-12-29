@@ -1,10 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#09090b"/>
-  <rect x="24" y="24" width="464" height="464" rx="92" fill="#18181b" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="8"/>
-  <g fill="none" stroke="#f59e0b" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M256 92c-72 0-128 36-128 100 0 88 76 184 128 228 52-44 128-140 128-228 0-64-56-100-128-100z" fill="#f59e0b" fill-opacity="0.14"/>
-    <line x1="216" y1="184" x2="296" y2="184"/>
-    <line x1="204" y1="232" x2="308" y2="232"/>
-    <line x1="224" y1="280" x2="288" y2="280"/>
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#271c0a"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="45%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="stringGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.2"/>
+      <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bgGlow)"/>
+
+  <!-- Boca do violão e roseta dupla -->
+  <circle cx="256" cy="256" r="142" fill="#09090b" stroke="url(#goldGrad)" stroke-width="14"/>
+  <circle cx="256" cy="256" r="116" fill="#050507" stroke="#f59e0b" stroke-opacity="0.38" stroke-width="5"/>
+
+  <!-- 6 cordas verticais -->
+  <g stroke="url(#stringGrad)" stroke-linecap="round">
+    <line x1="201" y1="68" x2="201" y2="444" stroke-width="8"/>
+    <line x1="223" y1="68" x2="223" y2="444" stroke-width="7"/>
+    <line x1="245" y1="68" x2="245" y2="444" stroke-width="6"/>
+    <line x1="267" y1="68" x2="267" y2="444" stroke-width="5"/>
+    <line x1="289" y1="68" x2="289" y2="444" stroke-width="4.2"/>
+    <line x1="311" y1="68" x2="311" y2="444" stroke-width="3.5"/>
   </g>
 </svg>

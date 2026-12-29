@@ -18,6 +18,7 @@ import {
   getStoredDefaultFontSize,
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
+  useChordsBarPreferences,
 } from '../hooks/usePreferences';
 import { useWakeLock } from '../hooks/useWakeLock';
 import {
@@ -55,6 +56,9 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
   );
   const [savingTranspose, setSavingTranspose] = useState(false);
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
+  const chordsBar = useChordsBarPreferences();
+  const bottomBarRef = useRef<HTMLDivElement | null>(null);
+  const [bottomPadding, setBottomPadding] = useState<number>(140);
 
   // Mantém a tela acesa automaticamente durante a leitura
   const wakeLock = useWakeLock(true);
@@ -153,6 +157,20 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
     [parsedLines],
   );
 
+  useEffect(() => {
+    const el = bottomBarRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+
+    const update = () => {
+      setBottomPadding(el.offsetHeight + 24);
+    };
+    update();
+
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [chordsBar.dockPosition, chordsBar.viewMode, songChords.length]);
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-zinc-400">
@@ -181,7 +199,10 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
   const currentKey = transposeKey(song.original_key, transposeSteps);
 
   return (
-    <div className="min-h-screen bg-zinc-950 pb-40 pt-safe">
+    <div
+      className="min-h-screen bg-zinc-950 pt-safe"
+      style={{ paddingBottom: `${bottomPadding}px` }}
+    >
       {/* Header compacto */}
       <header className="sticky top-0 z-20 border-b border-zinc-800/90 bg-zinc-950/95 px-3 py-2.5 backdrop-blur-md">
         <div className="mx-auto max-w-3xl space-y-2">
@@ -258,16 +279,25 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
               </span>
             )}
           </div>
+
+          {chordsBar.dockPosition === 'top' && songChords.length > 0 && (
+            <div className="border-t border-zinc-800/70 pt-2">
+              <SongChordsBar
+                chords={songChords}
+                viewMode={chordsBar.viewMode}
+                dockPosition={chordsBar.dockPosition}
+                onChangeViewMode={chordsBar.setViewMode}
+                onToggleDockPosition={chordsBar.toggleDockPosition}
+                selectedChord={selectedChord}
+                onSelectChord={setSelectedChord}
+              />
+            </div>
+          )}
         </div>
       </header>
 
       {/* Corpo da cifra */}
       <main className="mx-auto max-w-3xl px-4 py-5">
-        <SongChordsBar
-          chords={songChords}
-          selectedChord={selectedChord}
-          onSelectChord={setSelectedChord}
-        />
         <ChordSheetRenderer
           content={song.content}
           transposeSteps={transposeSteps}
@@ -277,8 +307,25 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
       </main>
 
       {/* Barra inferior fixa (operação com uma mão) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-800 bg-zinc-950/95 px-3 py-2.5 backdrop-blur-md pb-safe">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
+      <div
+        ref={bottomBarRef}
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-800 bg-zinc-950/95 px-3 py-2.5 backdrop-blur-md pb-safe"
+      >
+        <div className="mx-auto max-w-3xl">
+          {chordsBar.dockPosition === 'bottom' && songChords.length > 0 && (
+            <div className="mb-2 border-b border-zinc-800/70 pb-2">
+              <SongChordsBar
+                chords={songChords}
+                viewMode={chordsBar.viewMode}
+                dockPosition={chordsBar.dockPosition}
+                onChangeViewMode={chordsBar.setViewMode}
+                onToggleDockPosition={chordsBar.toggleDockPosition}
+                selectedChord={selectedChord}
+                onSelectChord={setSelectedChord}
+              />
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2">
           {/* Auto-scroll */}
           <div className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-900/90 p-1">
             <button
@@ -376,6 +423,7 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
             >
               A+
             </button>
+          </div>
           </div>
         </div>
       </div>
