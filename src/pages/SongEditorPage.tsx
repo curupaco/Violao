@@ -14,7 +14,7 @@ import { ChordSheetRenderer } from '../components/ChordSheetRenderer';
 import { getStoredDefaultFontSize } from '../hooks/usePreferences';
 import {
   DEFAULT_STRUMMING_PATTERN,
-  extractMetadataAndCleanCifra,
+  extractMetadataFromClipboard,
 } from '../lib/chordpro';
 import {
   createSong,
@@ -107,8 +107,12 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
     };
   }, [id, userId]);
 
-  const applyExtractedCifra = (rawText: string, overwriteExisting: boolean) => {
-    const extracted = extractMetadataAndCleanCifra(rawText);
+  const applyExtractedCifra = (
+    rawText: string,
+    overwriteExisting: boolean,
+    htmlText?: string,
+  ) => {
+    const extracted = extractMetadataFromClipboard(rawText, htmlText);
     setContent(extracted.chordPro);
 
     const filled: string[] = [];
@@ -157,10 +161,12 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
 
   const handlePaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
     const pastedText = e.clipboardData.getData('text/plain');
-    if (!pastedText || !pastedText.includes('\n')) return;
+    const pastedHtml = e.clipboardData.getData('text/html');
+    if (!pastedText && !pastedHtml) return;
+    if (!pastedText.includes('\n') && !/<[a-z][\s\S]*>/i.test(pastedHtml)) return;
 
     e.preventDefault();
-    applyExtractedCifra(pastedText, !content.trim());
+    applyExtractedCifra(pastedText, !content.trim(), pastedHtml);
   };
 
   const handleConvert = () => {

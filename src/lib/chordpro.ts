@@ -247,6 +247,58 @@ function lineHasValidChordProTag(line: string): boolean {
   return false;
 }
 
+function cleanMetadataText(value: string): string {
+  return value
+    .replace(/\(\s*cifra\s+verificada\s*\)/gi, ' ')
+    .replace(/\bcifra\s+verificada\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function splitGluedTitleAndArtist(rawTitle: string): {
+  title: string;
+  artist: string | null;
+} {
+  // Caso 1: marcador "(Cifra verificada)" separando título e artista
+  if (/\bcifra\s+verificada\b/i.test(rawTitle)) {
+    const parts = rawTitle
+      .split(/\s*\(?\s*cifra\s+verificada\s*\)?\s*/i)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    if (parts.length >= 2) {
+      return {
+        title: parts[0],
+        artist: parts.slice(1).join(' '),
+      };
+    }
+    if (parts.length === 1) {
+      return { title: parts[0], artist: null };
+    }
+  }
+
+  // Caso 2: título e artista grudados sem espaço (ex: "HeroesDavid Bowie")
+  const cleaned = cleanMetadataText(rawTitle);
+  const boundaryRegex = /([a-zà-ÿ0-9)!?])([A-ZÀ-Ÿ])/g;
+  let match: RegExpExecArray | null;
+  while ((match = boundaryRegex.exec(cleaned)) !== null) {
+    const splitIdx = match.index + 1;
+    const left = cleaned.slice(0, splitIdx);
+    const right = cleaned.slice(splitIdx);
+    if (
+      left.length >= 2 &&
+      right.length >= 2 &&
+      !/\b(?:Mc|Mac|O'|De|Di|Da|La|Le)$/i.test(left)
+    ) {
+      return {
+        title: left.trim(),
+        artist: right.trim(),
+      };
+    }
+  }
+
+  return { title: cleaned, artist: null };
+}
+
 /**
  * Extrai metadados (título, artista, tom, capotraste, BPM e batida) de uma cifra
  * colada (ex: Cifra Club com CSS, link de artista e "Tom: Em"), limpa o cabeçalho
@@ -289,8 +341,13 @@ export function extractMetadataAndCleanCifra(rawText: string): ExtractedCifraDat
     const mdArtistMatch = trimmed.match(/^\[([^\]]+)\]\(https?:\/\/[^)]+\)$/);
     if (mdArtistMatch && inHeader) {
       if (!artist) {
-        artist = mdArtistMatch[1].trim();
+        artist = cleanMetadataText(mdArtistMatch[1]);
       }
+      continue;
+    }
+
+    // Selo isolado "(Cifra verificada)"
+    if (inHeader && /^\(?\s*cifra\s+verificada\s*\)?$/i.test(trimmed)) {
       continue;
     }
 
@@ -377,18 +434,34 @@ export function extractMetadataAndCleanCifra(rawText: string): ExtractedCifraDat
 
     // Linhas curtas de texto antes da música começam como Título / Artista
     if (inHeader) {
-      if (!title && trimmed.length <= 80) {
-        title = trimmed;
+      if (!title && trimmed.length <= 120) {
+        if (/\bcifra\s+verificada\b/i.test(trimmed)) {
+          const split = splitGluedTitleAndArtist(trimmed);
+          title = split.title;
+          if (!artist && split.artist) {
+            artist = split.artist;
+          }
+        } else {
+          title = cleanMetadataText(trimmed);
+        }
         continue;
       }
       if (!artist && trimmed.length <= 80) {
-        artist = trimmed;
+        artist = cleanMetadataText(trimmed);
         continue;
       }
       inHeader = false;
     }
 
     bodyLines.push(rawLine);
+  }
+
+  if (title && !artist) {
+    const split = splitGluedTitleAndArtist(title);
+    if (split.artist) {
+      title = split.title;
+      artist = split.artist;
+    }
   }
 
   return {
@@ -400,6 +473,120 @@ export function extractMetadataAndCleanCifra(rawText: string): ExtractedCifraDat
     strummingPattern,
     chordPro: convertChordsOverWordsToChordPro(bodyLines.join('\n')),
   };
+}
+
+function serializeHtmlPreservingLines(root: Element): string {
+  const BLOCK_TAGS = new Set([
+    'P',
+    'DIV',
+    'PRE',
+    'H1',
+    'H2',
+    'H3',
+    'H4',
+    'H5',
+    'H6',
+    'LI',
+    'TR',
+    'SECTION',
+    'HEADER',
+    'ARTICLE',
+  ]);
+  const parts: string[] = [];
+
+  const walk = (node: Node) => {
+    if (node.nodeType === 3) {
+      parts.push(node.textContent ?? '');
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const el = node as Element;
+    const tag = el.tagName.toUpperCase();
+    if (tag === 'BR') {
+      parts.push('\n');
+      return;
+    }
+    const isBlock = BLOCK_TAGS.has(tag);
+    if (isBlock && parts.length > 0 && !parts[parts.length - 1].endsWith('\n')) {
+      parts.push('\n');
+    }
+    for (const child of Array.from(el.childNodes)) {
+      walk(child);
+    }
+    if (isBlock && parts.length > 0 && !parts[parts.length - 1].endsWith('\n')) {
+      parts.push('\n');
+    }
+  };
+
+  walk(root);
+  return parts.join('');
+}
+
+/**
+ * Extrai metadados preferencialmente via HTML da área de transferência
+ * (evitando que <h1> e <h2>/<a> se fundam em "HeroesDavid Bowie"),
+ * com fallback para texto puro.
+ */
+export function extractMetadataFromClipboard(
+  plainText: string,
+  htmlText?: string,
+): ExtractedCifraData {
+  if (
+    htmlText &&
+    /<[a-z][\s\S]*>/i.test(htmlText) &&
+    typeof DOMParser !== 'undefined'
+  ) {
+    try {
+      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      doc
+        .querySelectorAll('style, script, noscript, svg')
+        .forEach((el) => el.remove());
+
+      let htmlTitle: string | null = null;
+      let htmlArtist: string | null = null;
+
+      const h1 = doc.querySelector('h1');
+      if (h1?.textContent?.trim()) {
+        const split = splitGluedTitleAndArtist(h1.textContent.trim());
+        htmlTitle = split.title || null;
+        if (split.artist) {
+          htmlArtist = split.artist;
+        }
+        h1.remove();
+      }
+
+      if (!htmlArtist) {
+        const preEl = doc.querySelector('pre');
+        const artistCandidates = Array.from(
+          doc.querySelectorAll('h2, h3, a[href*="cifraclub.com"]'),
+        );
+        for (const el of artistCandidates) {
+          if (preEl && preEl.contains(el)) continue;
+          const candidateText = cleanMetadataText(el.textContent ?? '');
+          if (candidateText && candidateText.length <= 80) {
+            htmlArtist = candidateText;
+            el.remove();
+            break;
+          }
+        }
+      }
+
+      const bodyText = serializeHtmlPreservingLines(doc.body);
+      const extracted = extractMetadataAndCleanCifra(bodyText);
+
+      if (extracted.chordPro.trim()) {
+        return {
+          ...extracted,
+          title: htmlTitle || extracted.title,
+          artist: htmlArtist || extracted.artist,
+        };
+      }
+    } catch {
+      // Fallback para plainText abaixo
+    }
+  }
+
+  return extractMetadataAndCleanCifra(plainText);
 }
 
 /**
