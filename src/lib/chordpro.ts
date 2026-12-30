@@ -278,7 +278,7 @@ function splitGluedTitleAndArtist(rawTitle: string): {
 
   // Caso 2: título e artista grudados sem espaço (ex: "HeroesDavid Bowie")
   const cleaned = cleanMetadataText(rawTitle);
-  const boundaryRegex = /([a-zà-ÿ0-9)!?])([A-ZÀ-Ÿ])/g;
+  const boundaryRegex = /([\p{Ll}0-9)!?])(\p{Lu})/gu;
   let match: RegExpExecArray | null;
   while ((match = boundaryRegex.exec(cleaned)) !== null) {
     const splitIdx = match.index + 1;
@@ -547,10 +547,18 @@ export function extractMetadataFromClipboard(
 
       const h1 = doc.querySelector('h1');
       if (h1?.textContent?.trim()) {
-        const split = splitGluedTitleAndArtist(h1.textContent.trim());
-        htmlTitle = split.title || null;
-        if (split.artist) {
-          htmlArtist = split.artist;
+        const rawH1 = h1.textContent.trim();
+        if (/\bcifra\s+verificada\b/i.test(rawH1)) {
+          const parts = rawH1
+            .split(/\s*\(?\s*cifra\s+verificada\s*\)?\s*/i)
+            .map((p) => p.trim())
+            .filter(Boolean);
+          htmlTitle = parts[0] || null;
+          if (parts.length >= 2) {
+            htmlArtist = parts.slice(1).join(' ');
+          }
+        } else {
+          htmlTitle = cleanMetadataText(rawH1) || null;
         }
         h1.remove();
       }
@@ -575,10 +583,21 @@ export function extractMetadataFromClipboard(
       const extracted = extractMetadataAndCleanCifra(bodyText);
 
       if (extracted.chordPro.trim()) {
+        let finalTitle = htmlTitle || extracted.title;
+        let finalArtist = htmlArtist || extracted.artist;
+
+        if (finalTitle && !finalArtist) {
+          const split = splitGluedTitleAndArtist(finalTitle);
+          if (split.artist) {
+            finalTitle = split.title;
+            finalArtist = split.artist;
+          }
+        }
+
         return {
           ...extracted,
-          title: htmlTitle || extracted.title,
-          artist: htmlArtist || extracted.artist,
+          title: finalTitle,
+          artist: finalArtist,
         };
       }
     } catch {
