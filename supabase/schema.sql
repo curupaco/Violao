@@ -73,3 +73,88 @@ create policy "Users can delete their own songs"
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.songs to authenticated;
 grant execute on function public.set_songs_updated_at() to authenticated;
+
+-- ============================================================================
+-- Módulo de Exercícios e Progresso de Prática
+-- ============================================================================
+
+create table if not exists public.practice_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  mode text not null check (mode in ('guided', 'free')),
+  duration_seconds integer not null check (duration_seconds > 0),
+  exercises jsonb not null default '[]'::jsonb,
+  practiced_at timestamptz not null default now()
+);
+
+create index if not exists practice_sessions_user_id_practiced_at_idx
+  on public.practice_sessions (user_id, practiced_at desc);
+
+alter table public.practice_sessions enable row level security;
+
+drop policy if exists "Users can view their own practice sessions" on public.practice_sessions;
+create policy "Users can view their own practice sessions"
+  on public.practice_sessions
+  for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert their own practice sessions" on public.practice_sessions;
+create policy "Users can insert their own practice sessions"
+  on public.practice_sessions
+  for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update their own practice sessions" on public.practice_sessions;
+create policy "Users can update their own practice sessions"
+  on public.practice_sessions
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete their own practice sessions" on public.practice_sessions;
+create policy "Users can delete their own practice sessions"
+  on public.practice_sessions
+  for delete
+  using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.practice_sessions to authenticated;
+
+create table if not exists public.exercise_progress (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  exercise_id text not null,
+  last_bpm integer not null check (last_bpm >= 30 and last_bpm <= 240),
+  best_bpm integer not null check (best_bpm >= 30 and best_bpm <= 240),
+  practice_count integer not null default 1 check (practice_count >= 0),
+  total_seconds integer not null default 0 check (total_seconds >= 0),
+  last_practiced_at timestamptz not null default now(),
+  primary key (user_id, exercise_id)
+);
+
+alter table public.exercise_progress enable row level security;
+
+drop policy if exists "Users can view their own exercise progress" on public.exercise_progress;
+create policy "Users can view their own exercise progress"
+  on public.exercise_progress
+  for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert their own exercise progress" on public.exercise_progress;
+create policy "Users can insert their own exercise progress"
+  on public.exercise_progress
+  for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update their own exercise progress" on public.exercise_progress;
+create policy "Users can update their own exercise progress"
+  on public.exercise_progress
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete their own exercise progress" on public.exercise_progress;
+create policy "Users can delete their own exercise progress"
+  on public.exercise_progress
+  for delete
+  using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.exercise_progress to authenticated;

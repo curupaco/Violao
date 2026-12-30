@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { SupabaseSetupNotice } from './components/SupabaseSetupNotice';
 import { useAuth } from './hooks/useAuth';
-import { ComingSoonPage } from './pages/ComingSoonPage';
+import { ExercisesPage } from './pages/ExercisesPage';
 import { LoginPage } from './pages/LoginPage';
 import { RepertoirePage } from './pages/RepertoirePage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -42,12 +42,7 @@ export function App() {
         <Route path="/tuner" element={<TunerPage />} />
         <Route
           path="/exercises"
-          element={
-            <ComingSoonPage
-              title="Exercícios"
-              description="Treinos de troca de acordes, ritmo e metrônomo integrado ao seu estudo."
-            />
-          }
+          element={<ExercisesPage userId={user.id} />}
         />
         <Route
           path="/settings"

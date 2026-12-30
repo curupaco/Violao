@@ -17,7 +17,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Repertório', icon: ListMusic },
   { to: '/tuner', label: 'Afinador', icon: Radio },
-  { to: '/exercises', label: 'Exercícios', icon: Dumbbell, badge: 'Breve' },
+  { to: '/exercises', label: 'Exercícios', icon: Dumbbell },
   { to: '/settings', label: 'Ajustes', icon: Settings },
 ];
 
