@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { SupabaseSetupNotice } from './components/SupabaseSetupNotice';
 import { useAuth } from './hooks/useAuth';
 import { ExercisesPage } from './pages/ExercisesPage';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { MaterialReaderPage } from './pages/MaterialReaderPage';
 import { MaterialsPage } from './pages/MaterialsPage';
@@ -12,7 +13,7 @@ import { SongEditorPage } from './pages/SongEditorPage';
 import { SongReaderPage } from './pages/SongReaderPage';
 import { ToolsPage } from './pages/ToolsPage';
 
-export function App() {
+function AuthenticatedApp() {
   const { user, loading, isConfigured, signIn, signOut } = useAuth();
 
   if (!isConfigured) {
@@ -32,47 +33,50 @@ export function App() {
   }
 
   return (
+    <Routes>
+      <Route path="/" element={<RepertoirePage userId={user.id} />} />
+      <Route path="/songs/new" element={<SongEditorPage userId={user.id} />} />
+      <Route path="/songs/:id" element={<SongReaderPage userId={user.id} />} />
+      <Route
+        path="/songs/:id/edit"
+        element={<SongEditorPage userId={user.id} />}
+      />
+      <Route path="/exercises" element={<ExercisesPage userId={user.id} />} />
+      <Route path="/materials" element={<MaterialsPage userId={user.id} />} />
+      <Route
+        path="/materials/:id"
+        element={<MaterialReaderPage userId={user.id} />}
+      />
+      <Route path="/tools" element={<ToolsPage />} />
+      <Route
+        path="/tuner"
+        element={<Navigate to="/tools?tab=tuner" replace />}
+      />
+      <Route
+        path="/metronome"
+        element={<Navigate to="/tools?tab=metronome" replace />}
+      />
+      <Route
+        path="/settings"
+        element={
+          <SettingsPage
+            userId={user.id}
+            userEmail={user.email}
+            onSignOut={signOut}
+          />
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export function App() {
+  return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<RepertoirePage userId={user.id} />} />
-        <Route path="/songs/new" element={<SongEditorPage userId={user.id} />} />
-        <Route path="/songs/:id" element={<SongReaderPage userId={user.id} />} />
-        <Route
-          path="/songs/:id/edit"
-          element={<SongEditorPage userId={user.id} />}
-        />
-        <Route
-          path="/exercises"
-          element={<ExercisesPage userId={user.id} />}
-        />
-        <Route
-          path="/materials"
-          element={<MaterialsPage userId={user.id} />}
-        />
-        <Route
-          path="/materials/:id"
-          element={<MaterialReaderPage userId={user.id} />}
-        />
-        <Route path="/tools" element={<ToolsPage />} />
-        <Route
-          path="/tuner"
-          element={<Navigate to="/tools?tab=tuner" replace />}
-        />
-        <Route
-          path="/metronome"
-          element={<Navigate to="/tools?tab=metronome" replace />}
-        />
-        <Route
-          path="/settings"
-          element={
-            <SettingsPage
-              userId={user.id}
-              userEmail={user.email}
-              onSignOut={signOut}
-            />
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/conheca" element={<LandingPage />} />
+        <Route path="/*" element={<AuthenticatedApp />} />
       </Routes>
     </BrowserRouter>
   );
