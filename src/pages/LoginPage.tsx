@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Loader2, Lock, Mail, Music2 } from 'lucide-react';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 
 interface LoginPageProps {
   onSignIn: (email: string, password: string) => Promise<{ error: string | null }>;
@@ -29,7 +30,10 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-5 py-10">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-5 py-10">
+      <div className="fixed top-4 right-4 z-20 pt-safe">
+        <ThemeToggleButton />
+      </div>
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center text-center">
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400 shadow-lg shadow-amber-500/5">

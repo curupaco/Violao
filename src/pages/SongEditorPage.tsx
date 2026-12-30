@@ -11,6 +11,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { ChordSheetRenderer } from '../components/ChordSheetRenderer';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { getStoredDefaultFontSize } from '../hooks/usePreferences';
 import {
   DEFAULT_STRUMMING_PATTERN,
@@ -287,19 +288,22 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
             </h1>
           </div>
 
-          <button
-            type="submit"
-            form="song-editor-form"
-            disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-60"
-          >
-            {saving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
-            Salvar
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggleButton />
+            <button
+              type="submit"
+              form="song-editor-form"
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-60"
+            >
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              Salvar
+            </button>
+          </div>
         </div>
       </header>
 

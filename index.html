@@ -17,6 +17,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/pwa-192x192.png" />
     <title>Violão — Cifras & Estudos</title>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('violao:theme') === 'light') {
+            var root = document.documentElement;
+            root.classList.remove('dark');
+            root.classList.add('light');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#f4f4f5');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-amber-200">
     <div id="root"></div>

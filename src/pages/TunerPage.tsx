@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Volume2 } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useWakeLock } from '../hooks/useWakeLock';
 import {
   centsBetween,
@@ -224,34 +225,37 @@ export function TunerPage() {
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-900 p-1">
-            <button
-              type="button"
-              onClick={() => setMode('guitar')}
-              className={[
-                'rounded-lg px-2.5 py-1 text-xs font-medium transition',
-                mode === 'guitar'
-                  ? 'bg-amber-500 text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-200',
-              ].join(' ')}
-            >
-              Violão
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('chromatic');
-                setLockedString(null);
-              }}
-              className={[
-                'rounded-lg px-2.5 py-1 text-xs font-medium transition',
-                mode === 'chromatic'
-                  ? 'bg-amber-500 text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-200',
-              ].join(' ')}
-            >
-              Cromático
-            </button>
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-900 p-1">
+              <button
+                type="button"
+                onClick={() => setMode('guitar')}
+                className={[
+                  'rounded-lg px-2.5 py-1 text-xs font-medium transition',
+                  mode === 'guitar'
+                    ? 'bg-amber-500 text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-200',
+                ].join(' ')}
+              >
+                Violão
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('chromatic');
+                  setLockedString(null);
+                }}
+                className={[
+                  'rounded-lg px-2.5 py-1 text-xs font-medium transition',
+                  mode === 'chromatic'
+                    ? 'bg-amber-500 text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-200',
+                ].join(' ')}
+              >
+                Cromático
+              </button>
+            </div>
+            <ThemeToggleButton />
           </div>
         </div>
       </header>
@@ -282,7 +286,7 @@ export function TunerPage() {
               <path
                 d="M 25 112 A 95 95 0 0 1 215 112"
                 fill="none"
-                stroke="#27272a"
+                stroke="var(--svg-track)"
                 strokeWidth="10"
                 strokeLinecap="round"
               />
@@ -290,19 +294,19 @@ export function TunerPage() {
               <path
                 d="M 109 18 A 95 95 0 0 1 131 18"
                 fill="none"
-                stroke={isInTune ? '#10b981' : '#3f3f46'}
+                stroke={isInTune ? '#10b981' : 'var(--svg-center-idle)'}
                 strokeWidth="10"
                 strokeLinecap="round"
               />
 
               {/* Marcações -50, 0, +50 */}
-              <text x="16" y="124" fill="#71717a" fontSize="10" textAnchor="middle">
+              <text x="16" y="124" fill="var(--svg-muted)" fontSize="10" textAnchor="middle">
                 -50
               </text>
-              <text x="120" y="9" fill="#a1a1aa" fontSize="10" textAnchor="middle">
+              <text x="120" y="9" fill="var(--svg-open)" fontSize="10" textAnchor="middle">
                 0¢
               </text>
-              <text x="224" y="124" fill="#71717a" fontSize="10" textAnchor="middle">
+              <text x="224" y="124" fill="var(--svg-muted)" fontSize="10" textAnchor="middle">
                 +50
               </text>
 
@@ -318,11 +322,11 @@ export function TunerPage() {
                   y2="26"
                   stroke={
                     !reading
-                      ? '#52525b'
+                      ? 'var(--svg-string)'
                       : isInTune
                         ? '#10b981'
                         : isFlat
-                          ? '#fbbf24'
+                          ? 'var(--svg-accent)'
                           : '#f97316'
                   }
                   strokeWidth="3.5"
@@ -332,7 +336,7 @@ export function TunerPage() {
                   cx="120"
                   cy="112"
                   r="6"
-                  fill={isInTune ? '#10b981' : '#e4e4e7'}
+                  fill={isInTune ? '#10b981' : 'var(--svg-pivot)'}
                 />
               </g>
             </svg>

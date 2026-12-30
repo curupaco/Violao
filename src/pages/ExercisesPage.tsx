@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
 import { ExercisePlayer } from '../components/ExercisePlayer';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
@@ -206,15 +207,18 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
               </p>
             </div>
 
-            {fromCache && (
-              <span
-                title="Dados em cache local (offline)"
-                className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-300"
-              >
-                <WifiOff className="h-3 w-3" />
-                Local
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {fromCache && (
+                <span
+                  title="Dados em cache local (offline)"
+                  className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-300"
+                >
+                  <WifiOff className="h-3 w-3" />
+                  Local
+                </span>
+              )}
+              <ThemeToggleButton />
+            </div>
           </div>
 
           {/* Resumo de progresso */}

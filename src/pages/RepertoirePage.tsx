@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { transposeKey } from '../lib/chordpro';
 import { getCachedSongs, listSongs } from '../services/songsService';
 import {
@@ -121,6 +122,7 @@ export function RepertoirePage({ userId }: RepertoirePageProps) {
                   className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`}
                 />
               </button>
+              <ThemeToggleButton />
             </div>
           </div>
 

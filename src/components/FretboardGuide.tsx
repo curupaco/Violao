@@ -153,7 +153,7 @@ export function FretboardGuide({
             y1={topPad}
             x2={leftPad}
             y2={topPad + 5 * stringGap}
-            stroke={minFret === 1 ? '#e4e4e7' : '#52525b'}
+            stroke={minFret === 1 ? 'var(--svg-nut)' : 'var(--svg-string)'}
             strokeWidth={minFret === 1 ? 4 : 1.5}
           />
 
@@ -168,7 +168,7 @@ export function FretboardGuide({
                     y1={topPad}
                     x2={xRight}
                     y2={topPad + 5 * stringGap}
-                    stroke="#3f3f46"
+                    stroke="var(--svg-fret)"
                     strokeWidth="1.5"
                   />
                   <text
@@ -176,7 +176,7 @@ export function FretboardGuide({
                     y={topPad + 5 * stringGap + 17}
                     textAnchor="middle"
                     fill={
-                      activeStep.fret === fret ? '#fbbf24' : '#71717a'
+                      activeStep.fret === fret ? 'var(--svg-accent)' : 'var(--svg-muted)'
                     }
                     fontSize="10"
                     fontWeight={activeStep.fret === fret ? '700' : '500'}
@@ -199,7 +199,7 @@ export function FretboardGuide({
                   x={12}
                   y={y + 3.5}
                   textAnchor="middle"
-                  fill={isActiveString ? '#fbbf24' : '#71717a'}
+                  fill={isActiveString ? 'var(--svg-accent)' : 'var(--svg-muted)'}
                   fontSize="10.5"
                   fontWeight={isActiveString ? '700' : '500'}
                   fontFamily="ui-monospace, SFMono-Regular, monospace"
@@ -211,7 +211,7 @@ export function FretboardGuide({
                   y1={y}
                   x2={leftPad + fretCount * fretWidth}
                   y2={y}
-                  stroke={isActiveString ? '#78716c' : '#3f3f46'}
+                  stroke={isActiveString ? 'var(--svg-string-active)' : 'var(--svg-fret)'}
                   strokeWidth={0.9 + s * 0.16}
                 />
               </g>
@@ -231,9 +231,9 @@ export function FretboardGuide({
                 12
               }
               rx={7}
-              fill="#f59e0b"
+              fill="var(--svg-accent-strong)"
               fillOpacity={0.28}
-              stroke="#f59e0b"
+              stroke="var(--svg-accent-strong)"
               strokeOpacity={0.65}
               strokeWidth={1.2}
             />
@@ -250,8 +250,8 @@ export function FretboardGuide({
                 cx={fretCenterX(dot.fret)}
                 cy={stringY(dot.string)}
                 r={5.5}
-                fill="#27272a"
-                stroke="#52525b"
+                fill="var(--svg-dot-bg)"
+                stroke="var(--svg-dot-stroke)"
                 strokeWidth="1"
               />
             );
@@ -263,8 +263,8 @@ export function FretboardGuide({
               cx={leftPad - 10}
               cy={stringY(activeStep.string)}
               r={6.5}
-              fill="#09090b"
-              stroke="#fbbf24"
+              fill="var(--bg-page)"
+              stroke="var(--svg-accent)"
               strokeWidth="2.5"
             />
           ) : (
@@ -273,13 +273,13 @@ export function FretboardGuide({
                 cx={fretCenterX(activeStep.fret)}
                 cy={stringY(activeStep.string)}
                 r={9}
-                fill="#fbbf24"
+                fill="var(--svg-accent)"
               />
               <text
                 x={fretCenterX(activeStep.fret)}
                 y={stringY(activeStep.string) + 3.5}
                 textAnchor="middle"
-                fill="#09090b"
+                fill="var(--svg-on-accent)"
                 fontSize="10.5"
                 fontWeight="800"
                 fontFamily="ui-sans-serif, system-ui, sans-serif"

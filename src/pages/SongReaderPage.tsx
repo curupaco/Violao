@@ -8,11 +8,12 @@ import {
   Pause,
   Play,
   Plus,
-  Sun,
+  Smartphone,
   WifiOff,
 } from 'lucide-react';
 import { ChordSheetRenderer } from '../components/ChordSheetRenderer';
 import { SongChordsBar } from '../components/SongChordsBar';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useAutoScroll } from '../hooks/useAutoScroll';
 import {
   getStoredDefaultFontSize,
@@ -228,9 +229,9 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
               {wakeLock.isActive && (
                 <span
                   title="Tela mantida acesa"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-emerald-400"
                 >
-                  <Sun className="h-4 w-4" />
+                  <Smartphone className="h-4 w-4" />
                 </span>
               )}
               {fromCache && (
@@ -241,6 +242,7 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
                   <WifiOff className="h-3.5 w-3.5" />
                 </span>
               )}
+              <ThemeToggleButton />
               <Link
                 to={`/songs/${song.id}/edit`}
                 aria-label="Editar cifra"

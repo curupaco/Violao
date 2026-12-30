@@ -15,6 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { ThemeToggleButton } from './ThemeToggleButton';
 import {
   CATEGORY_LABELS,
   getExerciseById,
@@ -316,6 +317,9 @@ export function ExercisePlayer({
     return (
       <div className="min-h-screen bg-zinc-950 px-4 py-8 pt-safe pb-safe">
         <div className="mx-auto max-w-xl space-y-5">
+          <div className="flex justify-end">
+            <ThemeToggleButton />
+          </div>
           <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
               <CheckCircle2 className="h-7 w-7" />
@@ -419,9 +423,12 @@ export function ExercisePlayer({
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 font-mono text-sm font-bold text-zinc-100">
-              <Clock className="h-3.5 w-3.5 text-amber-400" />
-              {formatMMSS(secondsLeft)}
+            <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 font-mono text-sm font-bold text-zinc-100">
+                <Clock className="h-3.5 w-3.5 text-amber-400" />
+                {formatMMSS(secondsLeft)}
+              </div>
+              <ThemeToggleButton />
             </div>
           </div>
 

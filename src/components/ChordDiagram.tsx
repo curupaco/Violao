@@ -57,7 +57,7 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
           x={leftPad - 6}
           y={topPad + fretGap * 0.68}
           textAnchor="end"
-          fill="#fbbf24"
+          fill="var(--svg-accent)"
           fontSize="10"
           fontWeight="700"
           fontFamily="ui-monospace, SFMono-Regular, monospace"
@@ -73,7 +73,7 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
 
         if (fret === -1) {
           return (
-            <g key={`top-${idx}`} stroke="#71717a" strokeWidth="1.6" strokeLinecap="round">
+            <g key={`top-${idx}`} stroke="var(--svg-muted)" strokeWidth="1.6" strokeLinecap="round">
               <line x1={cx - 3.2} y1={cy - 3.2} x2={cx + 3.2} y2={cy + 3.2} />
               <line x1={cx + 3.2} y1={cy - 3.2} x2={cx - 3.2} y2={cy + 3.2} />
             </g>
@@ -88,7 +88,7 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
               cy={cy}
               r={3.5}
               fill="none"
-              stroke="#a1a1aa"
+              stroke="var(--svg-open)"
               strokeWidth="1.5"
             />
           );
@@ -103,7 +103,7 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
         y1={topPad}
         x2={leftPad + gridWidth}
         y2={topPad}
-        stroke={baseFret === 1 ? '#e4e4e7' : '#52525b'}
+        stroke={baseFret === 1 ? 'var(--svg-nut)' : 'var(--svg-string)'}
         strokeWidth={baseFret === 1 ? 3.5 : 1.2}
         strokeLinecap="round"
       />
@@ -116,7 +116,7 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
           y1={fretY(f)}
           x2={leftPad + gridWidth}
           y2={fretY(f)}
-          stroke="#3f3f46"
+          stroke="var(--svg-fret)"
           strokeWidth="1.1"
         />
       ))}
@@ -132,14 +132,14 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
               y1={topPad}
               x2={x}
               y2={topPad + gridHeight}
-              stroke="#52525b"
+              stroke="var(--svg-string)"
               strokeWidth={strokeWidth}
             />
             <text
               x={x}
               y={topPad + gridHeight + 13}
               textAnchor="middle"
-              fill="#71717a"
+              fill="var(--svg-muted)"
               fontSize="8.5"
               fontFamily="ui-monospace, SFMono-Regular, monospace"
             >
@@ -167,14 +167,14 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
               width={x2 - x1}
               height={height}
               rx={height / 2}
-              fill="#f59e0b"
+              fill="var(--svg-accent-strong)"
             />
             {barre.finger && (
               <text
                 x={(x1 + x2) / 2}
                 y={cy + 3}
                 textAnchor="middle"
-                fill="#09090b"
+                fill="var(--svg-on-accent)"
                 fontSize="8.5"
                 fontWeight="800"
                 fontFamily="ui-sans-serif, system-ui, sans-serif"
@@ -200,13 +200,13 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
 
         return (
           <g key={`dot-${idx}`}>
-            <circle cx={cx} cy={cy} r={6} fill="#fbbf24" />
+            <circle cx={cx} cy={cy} r={6} fill="var(--svg-accent)" />
             {finger > 0 && (
               <text
                 x={cx}
                 y={cy + 3}
                 textAnchor="middle"
-                fill="#09090b"
+                fill="var(--svg-on-accent)"
                 fontSize="8.5"
                 fontWeight="800"
                 fontFamily="ui-sans-serif, system-ui, sans-serif"

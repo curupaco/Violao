@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Download, LogOut, Minus, Plus, Type, User } from 'lucide-react';
+import { Download, LogOut, Minus, Moon, Plus, Sun, Type, User } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
 import { ChordSheetRenderer } from '../components/ChordSheetRenderer';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import {
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
   useDefaultFontSize,
 } from '../hooks/usePreferences';
+import { useTheme } from '../hooks/useTheme';
 import {
   exportSongsAsJson,
   getCachedSongs,
@@ -27,6 +29,7 @@ export function SettingsPage({
   onSignOut,
 }: SettingsPageProps) {
   const { defaultFontSize, updateDefaultFontSize } = useDefaultFontSize();
+  const { theme, setTheme } = useTheme();
   const [exporting, setExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
 
@@ -48,10 +51,11 @@ export function SettingsPage({
   return (
     <div className="min-h-screen bg-zinc-950 pb-28 pt-safe">
       <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/95 px-4 py-3.5 backdrop-blur-md">
-        <div className="mx-auto max-w-2xl">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
           <h1 className="text-lg font-bold tracking-tight text-zinc-100">
             Configurações
           </h1>
+          <ThemeToggleButton />
         </div>
       </header>
 
@@ -68,6 +72,47 @@ export function SettingsPage({
                 {userEmail ?? 'Usuário'}
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* Aparência */}
+        <section className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+          <div className="flex items-center gap-2">
+            {theme === 'dark' ? (
+              <Moon className="h-4 w-4 text-amber-400" />
+            ) : (
+              <Sun className="h-4 w-4 text-amber-400" />
+            )}
+            <h2 className="text-sm font-semibold text-zinc-100">
+              Aparência
+            </h2>
+          </div>
+
+          <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={[
+                'rounded-lg px-3 py-1 text-xs font-medium transition',
+                theme === 'dark'
+                  ? 'bg-amber-500 text-zinc-950'
+                  : 'text-zinc-400 hover:text-zinc-200',
+              ].join(' ')}
+            >
+              Escuro
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={[
+                'rounded-lg px-3 py-1 text-xs font-medium transition',
+                theme === 'light'
+                  ? 'bg-amber-500 text-zinc-950'
+                  : 'text-zinc-400 hover:text-zinc-200',
+              ].join(' ')}
+            >
+              Claro
+            </button>
           </div>
         </section>
 
