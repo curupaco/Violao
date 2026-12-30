@@ -61,7 +61,11 @@ function getTempoMarking(bpm: number): string {
   return 'Presto';
 }
 
-export function MetronomePage() {
+interface MetronomePageProps {
+  embedded?: boolean;
+}
+
+export function MetronomePage({ embedded = false }: MetronomePageProps = {}) {
   const [bpm, setBpm] = useState<number>(() => getStoredBpm());
   const [beatsPerBar, setBeatsPerBar] = useState<number>(() => getStoredBeats());
   const [subdivisionsPerBeat, setSubdivisionsPerBeat] = useState<1 | 2>(1);
@@ -159,24 +163,8 @@ export function MetronomePage() {
     `${beatsPerBar}/4`;
   const tempoMarking = getTempoMarking(bpm);
 
-  return (
-    <div className="min-h-screen bg-zinc-950 pb-28 pt-safe">
-      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/95 px-4 py-3.5 backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
-          <div>
-            <h1 className="text-lg font-bold tracking-tight text-zinc-100">
-              Metrônomo
-            </h1>
-            <p className="text-xs text-zinc-400">
-              {tempoMarking} • {currentSignatureLabel}
-            </p>
-          </div>
-
-          <ThemeToggleButton />
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-2xl space-y-4 px-4 py-5">
+  const mainContent = (
+    <main className="mx-auto max-w-2xl space-y-4 px-4 py-5">
         {/* Card principal: indicador visual de tempos + BPM */}
         <section className="rounded-3xl border border-zinc-800/90 bg-zinc-900/50 p-5 space-y-5">
           {/* Bolinhas dos tempos do compasso */}
@@ -408,6 +396,30 @@ export function MetronomePage() {
           </button>
         </div>
       </main>
+  );
+
+  if (embedded) {
+    return mainContent;
+  }
+
+  return (
+    <div className="min-h-screen bg-zinc-950 pb-28 pt-safe">
+      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/95 px-4 py-3.5 backdrop-blur-md">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+          <div>
+            <h1 className="text-lg font-bold tracking-tight text-zinc-100">
+              Metrônomo
+            </h1>
+            <p className="text-xs text-zinc-400">
+              {tempoMarking} • {currentSignatureLabel}
+            </p>
+          </div>
+
+          <ThemeToggleButton />
+        </div>
+      </header>
+
+      {mainContent}
 
       <BottomNav />
     </div>

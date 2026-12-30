@@ -25,7 +25,11 @@ interface ReadingState {
   detectedStringNumber: GuitarString['number'] | null;
 }
 
-export function TunerPage() {
+interface TunerPageProps {
+  embedded?: boolean;
+}
+
+export function TunerPage({ embedded = false }: TunerPageProps = {}) {
   const [mode, setMode] = useState<TunerMode>('guitar');
   const [lockedString, setLockedString] = useState<GuitarString | null>(null);
   const [isListening, setIsListening] = useState(false);
@@ -212,55 +216,48 @@ export function TunerPage() {
   // Ângulo do ponteiro (-65° a +65°)
   const needleAngle = (clampedCents / 50) * 65;
 
-  return (
-    <div className="min-h-screen bg-zinc-950 pb-28 pt-safe">
-      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/95 px-4 py-3.5 backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
-          <div>
-            <h1 className="text-lg font-bold tracking-tight text-zinc-100">
-              Afinador
-            </h1>
-            <p className="text-xs text-zinc-400">
-              Afinação padrão EADGBE (440 Hz)
-            </p>
-          </div>
+  const modeSwitcher = (
+    <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-900 p-1">
+      <button
+        type="button"
+        onClick={() => setMode('guitar')}
+        className={[
+          'rounded-lg px-2.5 py-1 text-xs font-medium transition',
+          mode === 'guitar'
+            ? 'bg-amber-500 text-zinc-950'
+            : 'text-zinc-400 hover:text-zinc-200',
+        ].join(' ')}
+      >
+        Violão
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setMode('chromatic');
+          setLockedString(null);
+        }}
+        className={[
+          'rounded-lg px-2.5 py-1 text-xs font-medium transition',
+          mode === 'chromatic'
+            ? 'bg-amber-500 text-zinc-950'
+            : 'text-zinc-400 hover:text-zinc-200',
+        ].join(' ')}
+      >
+        Cromático
+      </button>
+    </div>
+  );
 
-          <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-900 p-1">
-              <button
-                type="button"
-                onClick={() => setMode('guitar')}
-                className={[
-                  'rounded-lg px-2.5 py-1 text-xs font-medium transition',
-                  mode === 'guitar'
-                    ? 'bg-amber-500 text-zinc-950'
-                    : 'text-zinc-400 hover:text-zinc-200',
-                ].join(' ')}
-              >
-                Violão
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('chromatic');
-                  setLockedString(null);
-                }}
-                className={[
-                  'rounded-lg px-2.5 py-1 text-xs font-medium transition',
-                  mode === 'chromatic'
-                    ? 'bg-amber-500 text-zinc-950'
-                    : 'text-zinc-400 hover:text-zinc-200',
-                ].join(' ')}
-              >
-                Cromático
-              </button>
-            </div>
-            <ThemeToggleButton />
-          </div>
+  const mainContent = (
+    <main className="mx-auto max-w-2xl space-y-5 px-4 py-5">
+      {embedded && (
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-medium text-zinc-400">
+            Afinação EADGBE (440 Hz)
+          </span>
+          {modeSwitcher}
         </div>
-      </header>
-
-      <main className="mx-auto max-w-2xl space-y-5 px-4 py-5">
+      )}
         {error && (
           <div
             role="alert"
@@ -501,6 +498,33 @@ export function TunerPage() {
           </div>
         </section>
       </main>
+  );
+
+  if (embedded) {
+    return mainContent;
+  }
+
+  return (
+    <div className="min-h-screen bg-zinc-950 pb-28 pt-safe">
+      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/95 px-4 py-3.5 backdrop-blur-md">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+          <div>
+            <h1 className="text-lg font-bold tracking-tight text-zinc-100">
+              Afinador
+            </h1>
+            <p className="text-xs text-zinc-400">
+              Afinação padrão EADGBE (440 Hz)
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {modeSwitcher}
+            <ThemeToggleButton />
+          </div>
+        </div>
+      </header>
+
+      {mainContent}
 
       <BottomNav />
     </div>

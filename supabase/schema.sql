@@ -158,3 +158,48 @@ create policy "Users can delete their own exercise progress"
   using (auth.uid() = user_id);
 
 grant select, insert, update, delete on public.exercise_progress to authenticated;
+
+-- ============================================================================
+-- Módulo de Materiais (progresso de leitura e marcadores em apostilas PDF)
+-- ============================================================================
+
+create table if not exists public.material_progress (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  material_id text not null,
+  last_page integer not null default 1 check (last_page >= 1),
+  bookmarks jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, material_id)
+);
+
+create index if not exists material_progress_user_id_updated_at_idx
+  on public.material_progress (user_id, updated_at desc);
+
+alter table public.material_progress enable row level security;
+
+drop policy if exists "Users can view their own material progress" on public.material_progress;
+create policy "Users can view their own material progress"
+  on public.material_progress
+  for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert their own material progress" on public.material_progress;
+create policy "Users can insert their own material progress"
+  on public.material_progress
+  for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update their own material progress" on public.material_progress;
+create policy "Users can update their own material progress"
+  on public.material_progress
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete their own material progress" on public.material_progress;
+create policy "Users can delete their own material progress"
+  on public.material_progress
+  for delete
+  using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.material_progress to authenticated;

@@ -4,12 +4,13 @@ import { SupabaseSetupNotice } from './components/SupabaseSetupNotice';
 import { useAuth } from './hooks/useAuth';
 import { ExercisesPage } from './pages/ExercisesPage';
 import { LoginPage } from './pages/LoginPage';
-import { MetronomePage } from './pages/MetronomePage';
+import { MaterialReaderPage } from './pages/MaterialReaderPage';
+import { MaterialsPage } from './pages/MaterialsPage';
 import { RepertoirePage } from './pages/RepertoirePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SongEditorPage } from './pages/SongEditorPage';
 import { SongReaderPage } from './pages/SongReaderPage';
-import { TunerPage } from './pages/TunerPage';
+import { ToolsPage } from './pages/ToolsPage';
 
 export function App() {
   const { user, loading, isConfigured, signIn, signOut } = useAuth();
@@ -40,11 +41,26 @@ export function App() {
           path="/songs/:id/edit"
           element={<SongEditorPage userId={user.id} />}
         />
-        <Route path="/tuner" element={<TunerPage />} />
-        <Route path="/metronome" element={<MetronomePage />} />
         <Route
           path="/exercises"
           element={<ExercisesPage userId={user.id} />}
+        />
+        <Route
+          path="/materials"
+          element={<MaterialsPage userId={user.id} />}
+        />
+        <Route
+          path="/materials/:id"
+          element={<MaterialReaderPage userId={user.id} />}
+        />
+        <Route path="/tools" element={<ToolsPage />} />
+        <Route
+          path="/tuner"
+          element={<Navigate to="/tools?tab=tuner" replace />}
+        />
+        <Route
+          path="/metronome"
+          element={<Navigate to="/tools?tab=metronome" replace />}
         />
         <Route
           path="/settings"

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Dumbbell, Gauge, ListMusic, Radio, Settings } from 'lucide-react';
+import { BookOpen, Dumbbell, ListMusic, Settings, Wrench } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 interface NavItem {
@@ -11,13 +11,13 @@ interface NavItem {
 
 /**
  * Estrutura modular da navegação inferior:
- * Repertório | Exercícios | Afinador | Metrônomo | Ajustes
+ * Repertório | Exercícios | Materiais | Ferramentas | Ajustes
  */
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Repertório', icon: ListMusic },
   { to: '/exercises', label: 'Exercícios', icon: Dumbbell },
-  { to: '/tuner', label: 'Afinador', icon: Radio },
-  { to: '/metronome', label: 'Metrônomo', icon: Gauge },
+  { to: '/materials', label: 'Materiais', icon: BookOpen },
+  { to: '/tools', label: 'Ferramentas', icon: Wrench },
   { to: '/settings', label: 'Ajustes', icon: Settings },
 ];
 
