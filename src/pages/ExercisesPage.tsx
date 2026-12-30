@@ -154,6 +154,24 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
     });
   };
 
+  const editingBlock =
+    editingBlockIndex !== null ? guidedBlocks[editingBlockIndex] : null;
+  const swapOptionsForBlock = useMemo(() => {
+    if (editingBlockIndex === null) return EXERCISES;
+    if (editingBlockIndex === 0) {
+      return EXERCISES.filter((e) => e.category === 'warmup');
+    }
+    if (editingBlockIndex === 1) {
+      return EXERCISES.filter((e) => e.category === 'right_hand');
+    }
+    if (editingBlockIndex === 2) {
+      return EXERCISES.filter((e) => e.category === 'chords');
+    }
+    return EXERCISES.filter(
+      (e) => e.category === 'rhythm' || e.category === 'scales',
+    );
+  }, [editingBlockIndex]);
+
   if (activePlayer) {
     return (
       <ExercisePlayer
@@ -173,24 +191,6 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
       />
     );
   }
-
-  const editingBlock =
-    editingBlockIndex !== null ? guidedBlocks[editingBlockIndex] : null;
-  const swapOptionsForBlock = useMemo(() => {
-    if (editingBlockIndex === null) return EXERCISES;
-    if (editingBlockIndex === 0) {
-      return EXERCISES.filter((e) => e.category === 'warmup');
-    }
-    if (editingBlockIndex === 1) {
-      return EXERCISES.filter((e) => e.category === 'right_hand');
-    }
-    if (editingBlockIndex === 2) {
-      return EXERCISES.filter((e) => e.category === 'chords');
-    }
-    return EXERCISES.filter(
-      (e) => e.category === 'rhythm' || e.category === 'scales',
-    );
-  }, [editingBlockIndex]);
 
   return (
     <div className="min-h-screen bg-zinc-950 pb-28 pt-safe">
