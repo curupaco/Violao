@@ -66,7 +66,21 @@ export function KidsMissionPanel({
       EXERCISES.filter(
         (ex) =>
           resolveExerciseKidsFlags(ex, kidsProgress.exercise_overrides).isKids,
-      ),
+      ).sort((a, b) => {
+        const aOne = resolveExerciseKidsFlags(
+          a,
+          kidsProgress.exercise_overrides,
+        ).oneString
+          ? 1
+          : 0;
+        const bOne = resolveExerciseKidsFlags(
+          b,
+          kidsProgress.exercise_overrides,
+        ).oneString
+          ? 1
+          : 0;
+        return bOne - aOne;
+      }),
     [kidsProgress.exercise_overrides],
   );
 

@@ -258,7 +258,7 @@ export function MetronomePage({ embedded = false }: MetronomePageProps = {}) {
               className="flex items-center justify-center gap-1 rounded-xl border border-amber-500/40 bg-amber-500/10 py-2.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20 active:scale-95"
             >
               <Hand className="h-3.5 w-3.5" />
-              Tap
+              {isKidsMode ? 'Batida' : 'Tap'}
             </button>
             <button
               type="button"
@@ -386,7 +386,7 @@ export function MetronomePage({ embedded = false }: MetronomePageProps = {}) {
             ) : (
               <>
                 <Play className="h-4 w-4 fill-current" />
-                Iniciar Metrônomo
+                {isKidsMode ? 'Começar Ritmo' : 'Iniciar Metrônomo'}
               </>
             )}
           </button>

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, Edit3, Sparkles } from 'lucide-react';
+import { useTheme } from '../hooks/useTheme';
 import { getChordDiagram } from '../lib/chordDiagrams';
 import { extractUniqueChords, parseChordPro } from '../lib/chordpro';
 import type { Song } from '../types/song';
-import { ChordDiagram } from './ChordDiagram';
+import { ChordDiagram, KidsFingerLegend } from './ChordDiagram';
 
 type ChordSourceMode = 'preset' | 'repertoire' | 'manual';
 
@@ -34,6 +35,7 @@ export function ChordChangeGuide({
   repertoireSongs,
   defaultSourceMode = 'preset',
 }: ChordChangeGuideProps) {
+  const { isKidsMode } = useTheme();
   const [sourceMode, setSourceMode] = useState<ChordSourceMode>(defaultSourceMode);
   const [selectedSongId, setSelectedSongId] = useState<string>(
     repertoireSongs[0]?.id ?? '',
@@ -251,6 +253,7 @@ export function ChordChangeGuide({
       )}
 
       {/* Cards de acordes lado a lado com destaque sincronizado */}
+      {isKidsMode && <KidsFingerLegend />}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {safeChords.map((chord, idx) => {
           const diagram = getChordDiagram(chord);

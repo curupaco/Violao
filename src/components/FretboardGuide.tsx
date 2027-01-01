@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
+import { useTheme } from '../hooks/useTheme';
 import type { FretboardStep } from '../types/exercise';
+import { KIDS_FINGER_COLORS } from './ChordDiagram';
 
 interface FretboardGuideProps {
   steps: FretboardStep[];
@@ -34,6 +36,7 @@ export function FretboardGuide({
   selectedStartFret,
   onChangeStartFret,
 }: FretboardGuideProps) {
+  const { isKidsMode } = useTheme();
   const safeIdx = steps.length > 0 ? activeStepIndex % steps.length : 0;
   const activeStep = steps[safeIdx];
 
@@ -97,6 +100,14 @@ export function FretboardGuide({
             <>
               <span className="text-zinc-500">•</span>
               <span className="text-zinc-200">Dedo {activeStep.finger}</span>
+            </>
+          )}
+          {activeStep.label && (
+            <>
+              <span className="text-zinc-500">•</span>
+              <span className="rounded bg-amber-500 px-1.5 py-0.5 font-bold text-white">
+                {activeStep.label}
+              </span>
             </>
           )}
           {activeStep.rightHand && (
@@ -273,13 +284,22 @@ export function FretboardGuide({
                 cx={fretCenterX(activeStep.fret)}
                 cy={stringY(activeStep.string)}
                 r={9}
-                fill="var(--svg-accent)"
+                fill={
+                  isKidsMode && activeStep.finger > 0
+                    ? (KIDS_FINGER_COLORS[activeStep.finger] ??
+                      'var(--svg-accent)')
+                    : 'var(--svg-accent)'
+                }
               />
               <text
                 x={fretCenterX(activeStep.fret)}
                 y={stringY(activeStep.string) + 3.5}
                 textAnchor="middle"
-                fill="var(--svg-on-accent)"
+                fill={
+                  isKidsMode && activeStep.finger > 0
+                    ? '#FFFFFF'
+                    : 'var(--svg-on-accent)'
+                }
                 fontSize="10.5"
                 fontWeight="800"
                 fontFamily="ui-sans-serif, system-ui, sans-serif"

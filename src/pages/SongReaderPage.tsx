@@ -290,7 +290,7 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
             )}
             {song.bpm && (
               <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-zinc-300">
-                {song.bpm} BPM
+                {isKidsMode ? `Velocidade ${song.bpm}` : `${song.bpm} BPM`}
               </span>
             )}
             {song.strumming_pattern && (

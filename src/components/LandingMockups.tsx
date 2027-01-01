@@ -191,7 +191,11 @@ export function RepertoirePhoneMockup() {
                   </span>
                   {diagram && (
                     <div className="w-[48px]">
-                      <ChordDiagram diagram={diagram} size="xs" />
+                      <ChordDiagram
+                        diagram={diagram}
+                        size="xs"
+                        coloredFingers={false}
+                      />
                     </div>
                   )}
                 </div>
@@ -491,7 +495,19 @@ export function ToolsPhoneMockup() {
 export function KidsPhoneMockup() {
   const cDiagram = getChordDiagram('C');
   return (
-    <div className="mx-auto w-full max-w-[300px] rounded-[2.2rem] border-[3px] border-[#E4B77E] bg-[#FFF0D8] p-2.5 shadow-2xl shadow-black/30 text-[#193B60]">
+    <div
+      className="mx-auto w-full max-w-[300px] rounded-[2.2rem] border-[3px] border-[#E4B77E] bg-[#FFF0D8] p-2.5 shadow-2xl shadow-black/30 text-[#193B60]"
+      style={
+        {
+          '--svg-nut': '#754323',
+          '--svg-fret': '#DFC3A0',
+          '--svg-string': '#754323',
+          '--svg-muted': '#754323',
+          '--svg-open': '#087F9C',
+          '--color-zinc-400': '#4B627D',
+        } as React.CSSProperties
+      }
+    >
       <div className="mx-auto mb-2.5 h-1.5 w-14 rounded-full bg-[#E4B77E]" />
       <div className="overflow-hidden rounded-[1.5rem] border border-[#F3D6AE] bg-[#FFF0D8] p-3 space-y-2.5">
         <div className="flex items-center justify-between">

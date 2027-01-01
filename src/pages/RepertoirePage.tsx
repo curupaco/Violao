@@ -312,7 +312,7 @@ export function RepertoirePage({ userId }: RepertoirePageProps) {
                       )}
                       {song.bpm && (
                         <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-zinc-300">
-                          {song.bpm} BPM
+                          {isKidsMode ? `Velocidade ${song.bpm}` : `${song.bpm} BPM`}
                         </span>
                       )}
                       {(song.tags ?? []).slice(0, 3).map((tag) => (

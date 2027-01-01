@@ -390,7 +390,9 @@ export function ExercisePlayer({
 
           <div className="space-y-2.5">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Evolução de BPM para o próximo treino
+              {isKidsMode
+                ? 'Velocidade para o próximo treino'
+                : 'Evolução de BPM para o próximo treino'}
             </h2>
             {completedItems.map((item) => {
               const bumped = Boolean(bumpedIds[item.exercise_id]);
@@ -406,7 +408,9 @@ export function ExercisePlayer({
                     <p className="text-xs text-zinc-400">
                       Praticado a{' '}
                       <span className="font-mono font-bold text-amber-300">
-                        {item.bpm} BPM
+                        {isKidsMode
+                          ? `Velocidade ${item.bpm}`
+                          : `${item.bpm} BPM`}
                       </span>
                     </p>
                   </div>
@@ -424,8 +428,12 @@ export function ExercisePlayer({
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     {bumped
-                      ? `Próximo: ${item.bpm + 5} BPM`
-                      : 'Foi limpo (+5 BPM)'}
+                      ? isKidsMode
+                        ? `Próxima: ${item.bpm + 5}`
+                        : `Próximo: ${item.bpm + 5} BPM`
+                      : isKidsMode
+                        ? 'Foi fácil! (+5)'
+                        : 'Foi limpo (+5 BPM)'}
                   </button>
                 </div>
               );
@@ -437,7 +445,7 @@ export function ExercisePlayer({
             onClick={onClose}
             className="w-full rounded-2xl bg-amber-500 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-amber-400"
           >
-            Voltar para Exercícios
+            {isKidsMode ? 'Voltar para Missões' : 'Voltar para Exercícios'}
           </button>
         </div>
       </div>
