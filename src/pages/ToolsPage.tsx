@@ -3,12 +3,17 @@ import { useSearchParams } from 'react-router-dom';
 import { Gauge, Radio } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
+import { useTheme } from '../hooks/useTheme';
 import { MetronomePage } from './MetronomePage';
 import { TunerPage } from './TunerPage';
 
 type ToolTab = 'tuner' | 'metronome';
 
 const LAST_TOOL_KEY = 'violao:last_tool';
+
+interface ToolsPageProps {
+  userId?: string;
+}
 
 function getStoredTool(): ToolTab {
   try {
@@ -22,7 +27,8 @@ function getStoredTool(): ToolTab {
   return 'tuner';
 }
 
-export function ToolsPage() {
+export function ToolsPage({ userId }: ToolsPageProps = {}) {
+  const { isKidsMode } = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryTab = searchParams.get('tab');
 
@@ -65,8 +71,12 @@ export function ToolsPage() {
               </h1>
               <p className="text-xs text-zinc-400">
                 {activeTool === 'tuner'
-                  ? 'Afinador cromático e por corda'
-                  : 'Metrônomo com compasso e Tap Tempo'}
+                  ? isKidsMode
+                    ? 'Vamos acordar e afinar o violão com o Flyn!'
+                    : 'Afinador cromático e por corda'
+                  : isKidsMode
+                    ? 'Toque no ritmo junto com o Flyn!'
+                    : 'Metrônomo com compasso e Tap Tempo'}
               </p>
             </div>
 
@@ -85,7 +95,7 @@ export function ToolsPage() {
               ].join(' ')}
             >
               <Radio className="h-3.5 w-3.5" />
-              Afinador
+              {isKidsMode ? 'Acordar o Violão' : 'Afinador'}
             </button>
             <button
               type="button"
@@ -98,14 +108,14 @@ export function ToolsPage() {
               ].join(' ')}
             >
               <Gauge className="h-3.5 w-3.5" />
-              Metrônomo
+              {isKidsMode ? 'Ritmo' : 'Metrônomo'}
             </button>
           </div>
         </div>
       </header>
 
       {activeTool === 'tuner' ? (
-        <TunerPage embedded />
+        <TunerPage embedded userId={userId} />
       ) : (
         <MetronomePage embedded />
       )}

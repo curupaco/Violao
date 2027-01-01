@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Download, LogOut, Minus, Moon, Plus, Sun, Type, User } from 'lucide-react';
+import { Download, LogOut, Minus, Moon, Plus, Sparkles, Sun, Type, User } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
 import { ChordSheetRenderer } from '../components/ChordSheetRenderer';
+import { FlynMascot } from '../components/FlynMascot';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import {
   MAX_FONT_SIZE,
@@ -9,6 +10,7 @@ import {
   useDefaultFontSize,
 } from '../hooks/usePreferences';
 import { useTheme } from '../hooks/useTheme';
+import { saveKidsModePreference } from '../services/kidsService';
 import {
   exportSongsAsJson,
   getCachedSongs,
@@ -29,9 +31,19 @@ export function SettingsPage({
   onSignOut,
 }: SettingsPageProps) {
   const { defaultFontSize, updateDefaultFontSize } = useDefaultFontSize();
-  const { theme, setTheme } = useTheme();
+  const { theme, isKidsMode, setTheme } = useTheme();
   const [exporting, setExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const [savingKids, setSavingKids] = useState(false);
+
+  const handleToggleKidsMode = async () => {
+    setSavingKids(true);
+    try {
+      await saveKidsModePreference(userId, !isKidsMode);
+    } finally {
+      setSavingKids(false);
+    }
+  };
 
   const handleExport = async () => {
     setExporting(true);
@@ -75,46 +87,92 @@ export function SettingsPage({
           </div>
         </section>
 
-        {/* Aparência */}
-        <section className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-          <div className="flex items-center gap-2">
-            {theme === 'dark' ? (
-              <Moon className="h-4 w-4 text-amber-400" />
-            ) : (
-              <Sun className="h-4 w-4 text-amber-400" />
-            )}
-            <h2 className="text-sm font-semibold text-zinc-100">
-              Aparência
-            </h2>
-          </div>
+        {/* Modo Kids (com o Flyn) */}
+        <section className="rounded-2xl border border-amber-500/35 bg-zinc-900/60 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <FlynMascot mood={isKidsMode ? 'happy' : 'idle'} size="sm" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                  <h2 className="text-sm font-bold text-zinc-100">
+                    Modo Kids (com o Flyn)
+                  </h2>
+                </div>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  {isKidsMode
+                    ? 'Ativo: cores do Flyn, dedos coloridos e Missão do Dia.'
+                    : 'Interface lúdica para crianças com o mascote Flyn.'}
+                </p>
+              </div>
+            </div>
 
-          <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950 p-1">
             <button
               type="button"
-              onClick={() => setTheme('dark')}
+              role="switch"
+              aria-checked={isKidsMode}
+              aria-label="Alternar Modo Kids"
+              disabled={savingKids}
+              onClick={() => void handleToggleKidsMode()}
               className={[
-                'rounded-lg px-3 py-1 text-xs font-medium transition',
-                theme === 'dark'
-                  ? 'bg-amber-500 text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-200',
+                'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors',
+                isKidsMode
+                  ? 'border-amber-500 bg-amber-500'
+                  : 'border-zinc-700 bg-zinc-800',
               ].join(' ')}
             >
-              Escuro
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme('light')}
-              className={[
-                'rounded-lg px-3 py-1 text-xs font-medium transition',
-                theme === 'light'
-                  ? 'bg-amber-500 text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-200',
-              ].join(' ')}
-            >
-              Claro
+              <span
+                className={[
+                  'inline-block h-5 w-5 rounded-full bg-white shadow transition-transform',
+                  isKidsMode ? 'translate-x-6' : 'translate-x-1',
+                ].join(' ')}
+              />
             </button>
           </div>
         </section>
+
+        {/* Aparência (modo adulto) */}
+        {!isKidsMode && (
+          <section className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+            <div className="flex items-center gap-2">
+              {theme === 'dark' ? (
+                <Moon className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Sun className="h-4 w-4 text-amber-400" />
+              )}
+              <h2 className="text-sm font-semibold text-zinc-100">
+                Aparência
+              </h2>
+            </div>
+
+            <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+              <button
+                type="button"
+                onClick={() => setTheme('dark')}
+                className={[
+                  'rounded-lg px-3 py-1 text-xs font-medium transition',
+                  theme === 'dark'
+                    ? 'bg-amber-500 text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-200',
+                ].join(' ')}
+              >
+                Escuro
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme('light')}
+                className={[
+                  'rounded-lg px-3 py-1 text-xs font-medium transition',
+                  theme === 'light'
+                    ? 'bg-amber-500 text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-200',
+                ].join(' ')}
+              >
+                Claro
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* Tamanho padrão da fonte */}
         <section className="space-y-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">

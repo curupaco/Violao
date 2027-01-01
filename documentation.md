@@ -109,8 +109,24 @@ Duas ferramentas essenciais reunidas na mesma aba, com troca em um toque no topo
 ### 5. Ajustes & Conforto
 
 - **Tema Claro / Escuro:** botão visível no cabeçalho de todas as telas para alternar instantaneamente entre fundo escuro e fundo claro.
+- **Modo Kids (com o Flyn):** interruptor especial para ativar a experiência infantil guiada pela raposinha Flyn (veja os detalhes abaixo).
 - **Tamanho padrão da cifra:** defina o tamanho de letra ideal para sua leitura com pré-visualização imediata.
 - **Cópia de segurança (Backup):** exporta todo o seu repertório em um único arquivo para guardar ou transferir.
+
+---
+
+## Modo Kids (com o mascote Flyn)
+
+Pensado para crianças e iniciantes que estão dando os primeiros passos no violão, o **Modo Kids** transforma o aplicativo em um ambiente acolhedor, colorido e sem pressão — guiado pelo **Flyn**, uma raposinha aprendiz que também erra às vezes e comemora cada conquista.
+
+- **Como ativar:** acesse **Ajustes** e ligue a chave **Modo Kids (com o Flyn)**. Quando o adulto desligar a chave, o aplicativo volta imediatamente ao tema escuro ou claro anterior.
+- **Foco e botões maiores:** a aba de Materiais fica oculta automaticamente para manter o foco no essencial (**Repertório**, **Missões**, **Ferramentas** e **Ajustes**), com letras maiores e termos amigáveis (*Velocidade*, *Missão do Dia*, *Acordar o Violão*).
+- **Dedos coloridos nos acordes:** cada dedo ganha uma cor fixa nos diagramas (Dedo 1 azul petróleo, Dedo 2 verde, Dedo 3 laranja, Dedo 4 roxo) com legenda no topo.
+- **Conteúdo filtrado e badge "1 Corda":** o adulto pode marcar músicas e exercícios próprios para crianças (incluindo melodias de **1 corda** como *Brilha Brilha Estrelinha*, *Parabéns pra Você* e *Asa Branca*).
+- **Missão do Dia e Álbum de Adesivos:**
+  - Trilha rápida de **3 passos** (*1. Acordar o Violão*, *2. Treino Rápido*, *3. Tocar 1 Música*) que rende **+3 estrelas**, confete e musiquinha de vitória.
+  - Barra **Treinos da Semana** sem punição (não zera se a criança pular um dia) e **Álbum de 8 Adesivos** desbloqueados conforme as estrelas aumentam (de *Afinador Feliz* com 3★ até *Lenda do Violão* com 30★).
+- **Flyn no Afinador e Metrônomo:** no afinador, o Flyn comemora quando a corda fica certinha e brinca quando escapa; no metrônomo, acompanha o pulso visual no tempo forte.
 
 ---
 

@@ -6,7 +6,12 @@ interface ThemeToggleButtonProps {
 }
 
 export function ThemeToggleButton({ className = '' }: ThemeToggleButtonProps) {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, isKidsMode, toggleTheme } = useTheme();
+
+  if (isKidsMode) {
+    return null;
+  }
+
   const isDark = theme === 'dark';
   const label = isDark ? 'Ativar tema claro' : 'Ativar tema escuro';
 

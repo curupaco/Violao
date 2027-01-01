@@ -12,10 +12,12 @@ import {
   Search,
   Settings,
   Smartphone,
+  Star,
   Wrench,
 } from 'lucide-react';
 import { getChordDiagram } from '../lib/chordDiagrams';
-import { ChordDiagram } from './ChordDiagram';
+import { ChordDiagram, KidsFingerLegend } from './ChordDiagram';
+import { FLYN_SPEECHES, FlynMascot } from './FlynMascot';
 
 function PhoneFrame({
   children,
@@ -483,5 +485,61 @@ export function ToolsPhoneMockup() {
         </div>
       </div>
     </PhoneFrame>
+  );
+}
+
+export function KidsPhoneMockup() {
+  const cDiagram = getChordDiagram('C');
+  return (
+    <div className="mx-auto w-full max-w-[300px] rounded-[2.2rem] border-[3px] border-[#E4B77E] bg-[#FFF0D8] p-2.5 shadow-2xl shadow-black/30 text-[#193B60]">
+      <div className="mx-auto mb-2.5 h-1.5 w-14 rounded-full bg-[#E4B77E]" />
+      <div className="overflow-hidden rounded-[1.5rem] border border-[#F3D6AE] bg-[#FFF0D8] p-3 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-extrabold text-[#193B60]">
+              Missão do Dia
+            </p>
+            <p className="text-[10px] text-[#4B627D]">Com o mascote Flyn</p>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#F47B20] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+            <Star className="h-2.5 w-2.5 fill-current" />9 ★
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 rounded-2xl border border-[#F47B20]/40 bg-white p-2">
+          <FlynMascot mood="happy" size="sm" />
+          <p className="text-[10px] font-bold leading-snug text-[#193B60]">
+            {FLYN_SPEECHES.missionComplete}
+          </p>
+        </div>
+
+        <div className="space-y-1 text-[10px] font-bold">
+          <div className="flex items-center justify-between rounded-xl bg-emerald-500/15 px-2.5 py-1.5 text-emerald-800">
+            <span>✓ 1. Acordar o Violão</span>
+            <span>OK</span>
+          </div>
+          <div className="flex items-center justify-between rounded-xl bg-emerald-500/15 px-2.5 py-1.5 text-emerald-800">
+            <span>✓ 2. Brilha Brilha (1 Corda)</span>
+            <span>OK</span>
+          </div>
+          <div className="flex items-center justify-between rounded-xl border border-[#F3D6AE] bg-white px-2.5 py-1.5 text-[#193B60]">
+            <span>3. Tocar 1 Música</span>
+            <span className="rounded bg-[#087F9C] px-1.5 py-0.5 text-[9px] text-white">
+              Abrir
+            </span>
+          </div>
+        </div>
+
+        {cDiagram && (
+          <div className="rounded-xl border border-[#F3D6AE] bg-white p-2 space-y-1">
+            <KidsFingerLegend />
+            <div className="mx-auto w-[62px]">
+              <ChordDiagram diagram={cDiagram} size="xs" coloredFingers />
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="mx-auto mt-2 h-1 w-20 rounded-full bg-[#E4B77E]" />
+    </div>
   );
 }

@@ -20,11 +20,15 @@
     <script>
       (function () {
         try {
-          if (localStorage.getItem('violao:theme') === 'light') {
-            var root = document.documentElement;
+          var root = document.documentElement;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (localStorage.getItem('violao:kids_mode') === 'true') {
+            root.classList.remove('dark', 'light');
+            root.setAttribute('data-theme', 'kids');
+            if (meta) meta.setAttribute('content', '#FFF0D8');
+          } else if (localStorage.getItem('violao:theme') === 'light') {
             root.classList.remove('dark');
             root.classList.add('light');
-            var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', '#f4f4f5');
           }
         } catch (e) {}

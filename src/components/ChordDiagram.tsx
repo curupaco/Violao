@@ -1,13 +1,52 @@
+import { useTheme } from '../hooks/useTheme';
 import type { ChordDiagramData } from '../lib/chordDiagrams';
+
+export const KIDS_FINGER_COLORS: Record<number, string> = {
+  1: '#087F9C', // Azul petróleo
+  2: '#22C55E', // Verde
+  3: '#F47B20', // Laranja
+  4: '#A855F7', // Roxo
+};
+
+export function KidsFingerLegend() {
+  const items = [
+    { finger: 1, color: KIDS_FINGER_COLORS[1] },
+    { finger: 2, color: KIDS_FINGER_COLORS[2] },
+    { finger: 3, color: KIDS_FINGER_COLORS[3] },
+    { finger: 4, color: KIDS_FINGER_COLORS[4] },
+  ];
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+      <span className="text-zinc-400">Dedos:</span>
+      {items.map((item) => (
+        <span
+          key={item.finger}
+          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-white"
+          style={{ backgroundColor: item.color }}
+        >
+          {item.finger}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 interface ChordDiagramProps {
   diagram: ChordDiagramData;
   size?: 'xs' | 'sm' | 'lg';
+  coloredFingers?: boolean;
 }
 
 const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
 
-export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
+export function ChordDiagram({
+  diagram,
+  size = 'sm',
+  coloredFingers,
+}: ChordDiagramProps) {
+  const { isKidsMode } = useTheme();
+  const useColoredFingers = coloredFingers ?? isKidsMode;
   const sizeClass =
     size === 'lg'
       ? 'w-52 h-auto select-none'
@@ -159,6 +198,13 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
         const cy = topPad + (relFret - 0.5) * fretGap;
         const height = 11.5;
 
+        const barreColor =
+          useColoredFingers && barre.finger
+            ? (KIDS_FINGER_COLORS[barre.finger] ?? 'var(--svg-accent-strong)')
+            : 'var(--svg-accent-strong)';
+        const barreTextColor =
+          useColoredFingers && barre.finger ? '#FFFFFF' : 'var(--svg-on-accent)';
+
         return (
           <g key={`barre-${bIdx}`}>
             <rect
@@ -167,14 +213,14 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
               width={x2 - x1}
               height={height}
               rx={height / 2}
-              fill="var(--svg-accent-strong)"
+              fill={barreColor}
             />
             {barre.finger && (
               <text
                 x={(x1 + x2) / 2}
                 y={cy + 3}
                 textAnchor="middle"
-                fill="var(--svg-on-accent)"
+                fill={barreTextColor}
                 fontSize="8.5"
                 fontWeight="800"
                 fontFamily="ui-sans-serif, system-ui, sans-serif"
@@ -198,15 +244,22 @@ export function ChordDiagram({ diagram, size = 'sm' }: ChordDiagramProps) {
         const cy = topPad + (relFret - 0.5) * fretGap;
         const finger = fingers[idx];
 
+        const dotColor =
+          useColoredFingers && finger > 0
+            ? (KIDS_FINGER_COLORS[finger] ?? 'var(--svg-accent)')
+            : 'var(--svg-accent)';
+        const dotTextColor =
+          useColoredFingers && finger > 0 ? '#FFFFFF' : 'var(--svg-on-accent)';
+
         return (
           <g key={`dot-${idx}`}>
-            <circle cx={cx} cy={cy} r={6} fill="var(--svg-accent)" />
+            <circle cx={cx} cy={cy} r={6} fill={dotColor} />
             {finger > 0 && (
               <text
                 x={cx}
                 y={cy + 3}
                 textAnchor="middle"
-                fill="var(--svg-on-accent)"
+                fill={dotTextColor}
                 fontSize="8.5"
                 fontWeight="800"
                 fontFamily="ui-sans-serif, system-ui, sans-serif"

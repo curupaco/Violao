@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { SupabaseSetupNotice } from './components/SupabaseSetupNotice';
 import { useAuth } from './hooks/useAuth';
+import { loadKidsProgress } from './services/kidsService';
 import { ExercisesPage } from './pages/ExercisesPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
@@ -15,6 +17,11 @@ import { ToolsPage } from './pages/ToolsPage';
 
 function AuthenticatedApp() {
   const { user, loading, isConfigured, signIn, signOut } = useAuth();
+
+  useEffect(() => {
+    if (!user?.id) return;
+    void loadKidsProgress(user.id);
+  }, [user?.id]);
 
   if (!isConfigured) {
     return <SupabaseSetupNotice />;
@@ -47,7 +54,7 @@ function AuthenticatedApp() {
         path="/materials/:id"
         element={<MaterialReaderPage userId={user.id} />}
       />
-      <Route path="/tools" element={<ToolsPage />} />
+      <Route path="/tools" element={<ToolsPage userId={user.id} />} />
       <Route
         path="/tuner"
         element={<Navigate to="/tools?tab=tuner" replace />}

@@ -9,7 +9,9 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
+import { FlynMascot } from '../components/FlynMascot';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
+import { useTheme } from '../hooks/useTheme';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { MetronomeEngine } from '../lib/metronome';
 
@@ -66,6 +68,7 @@ interface MetronomePageProps {
 }
 
 export function MetronomePage({ embedded = false }: MetronomePageProps = {}) {
+  const { isKidsMode } = useTheme();
   const [bpm, setBpm] = useState<number>(() => getStoredBpm());
   const [beatsPerBar, setBeatsPerBar] = useState<number>(() => getStoredBeats());
   const [subdivisionsPerBeat, setSubdivisionsPerBeat] = useState<1 | 2>(1);
@@ -165,7 +168,19 @@ export function MetronomePage({ embedded = false }: MetronomePageProps = {}) {
 
   const mainContent = (
     <main className="mx-auto max-w-2xl space-y-4 px-4 py-5">
-        {/* Card principal: indicador visual de tempos + BPM */}
+      {isKidsMode && (
+        <FlynMascot
+          mood="beat"
+          size="sm"
+          pulse={isPlaying && activeBeat === 0}
+          speech={
+            isPlaying
+              ? 'Acompanhe o pulso junto comigo!'
+              : 'Escolha a velocidade e toque junto com o Flyn!'
+          }
+        />
+      )}
+      {/* Card principal: indicador visual de tempos + BPM */}
         <section className="rounded-3xl border border-zinc-800/90 bg-zinc-900/50 p-5 space-y-5">
           {/* Bolinhas dos tempos do compasso */}
           <div className="flex items-center justify-center gap-2.5">
@@ -199,7 +214,7 @@ export function MetronomePage({ embedded = false }: MetronomePageProps = {}) {
                 {bpm}
               </span>
               <span className="text-sm font-semibold uppercase tracking-wider text-amber-400">
-                BPM
+                {isKidsMode ? 'Velocidade' : 'BPM'}
               </span>
             </div>
             <p className="mt-1 text-xs font-medium text-zinc-400">

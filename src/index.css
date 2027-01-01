@@ -85,6 +85,126 @@ html.light .text-zinc-900 {
   color: #18181b;
 }
 
+/* ============================================================================
+ * Modo Kids (com o mascote Flyn) — isolado via html[data-theme="kids"]
+ * ============================================================================ */
+html[data-theme="kids"] {
+  color-scheme: light;
+  --flyn-orange: #F47B20;
+  --flyn-orange-dark: #C94F19;
+  --flyn-cream: #FFF0D8;
+  --flyn-teal: #087F9C;
+  --flyn-navy: #193B60;
+  --flyn-brown: #754323;
+
+  --bg-page: #FFF0D8;
+  --text-primary: #193B60;
+  --chord-color: #C94F19;
+  --chord-lyrics-color: #193B60;
+  --scrollbar-thumb: #E7BC8A;
+
+  --svg-nut: #754323;
+  --svg-fret: #DFC3A0;
+  --svg-string: #754323;
+  --svg-string-active: #C94F19;
+  --svg-muted: #754323;
+  --svg-open: #087F9C;
+  --svg-accent: #F47B20;
+  --svg-accent-strong: #C94F19;
+  --svg-on-accent: #FFFFFF;
+  --svg-dot-bg: #FBE4C2;
+  --svg-dot-stroke: #C98B4B;
+  --svg-track: #F3D9B1;
+  --svg-center-idle: #D4B58D;
+  --svg-pivot: #193B60;
+
+  --color-zinc-950: #FFF0D8;
+  --color-zinc-900: #FFFFFF;
+  --color-zinc-800: #F3D6AE;
+  --color-zinc-700: #E4B77E;
+  --color-zinc-600: #9C7A54;
+  --color-zinc-500: #6B7C93;
+  --color-zinc-400: #4B627D;
+  --color-zinc-300: #2E4B6E;
+  --color-zinc-200: #214066;
+  --color-zinc-100: #193B60;
+  --color-zinc-50: #102A47;
+
+  --color-amber-200: #9A3412;
+  --color-amber-300: #C94F19;
+  --color-amber-400: #F47B20;
+  --color-amber-500: #F47B20;
+  --color-emerald-300: #15803D;
+  --color-emerald-400: #16A34A;
+  --color-emerald-500: #22C55E;
+  --color-red-300: #B91C1C;
+  --color-red-400: #DC2626;
+  --color-orange-400: #C94F19;
+  --color-sky-400: #087F9C;
+}
+
+html[data-theme="kids"] .text-zinc-950,
+html[data-theme="kids"] .text-zinc-900 {
+  color: #FFFFFF;
+}
+
+html[data-theme="kids"] .chord-sheet-line {
+  font-size: 1.08em;
+  row-gap: 0.45em;
+}
+
+@keyframes flyn-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes flyn-bounce {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  45% { transform: translateY(-8px) scale(1.03); }
+}
+
+@keyframes flyn-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-3deg); }
+}
+
+@keyframes flyn-zzz {
+  0%, 100% { opacity: 0.45; transform: translateY(0px); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+
+.flyn-anim-idle {
+  animation: flyn-float 3.4s ease-in-out infinite;
+}
+
+.flyn-anim-happy {
+  animation: flyn-bounce 1.4s ease-in-out infinite;
+}
+
+.flyn-anim-confused {
+  animation: flyn-tilt 2.6s ease-in-out infinite;
+}
+
+.flyn-anim-thumbsup {
+  animation: flyn-float 2.4s ease-in-out infinite;
+}
+
+.flyn-anim-sleepy {
+  animation: flyn-float 4.2s ease-in-out infinite;
+}
+
+.flyn-anim-beat {
+  transition: transform 90ms ease-out;
+}
+
+.flyn-pulse-hit {
+  transform: scale(1.08) translateY(-4px);
+}
+
+.flyn-zzz {
+  animation: flyn-zzz 2s ease-in-out infinite;
+}
+
 /* Safe area helpers for mobile standalone PWA */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);

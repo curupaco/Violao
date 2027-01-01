@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import confetti from 'canvas-confetti';
 import { Mic, MicOff, Volume2 } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
+import { FLYN_SPEECHES, FlynMascot } from '../components/FlynMascot';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
+import { useTheme } from '../hooks/useTheme';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { playKidsVictoryArpeggio } from '../lib/metronome';
 import {
   centsBetween,
   detectPitchYin,
@@ -12,6 +16,7 @@ import {
   playReferenceTone,
   type GuitarString,
 } from '../lib/pitchDetection';
+import { markDailyMissionStep } from '../services/kidsService';
 
 type TunerMode = 'guitar' | 'chromatic';
 
@@ -27,14 +32,17 @@ interface ReadingState {
 
 interface TunerPageProps {
   embedded?: boolean;
+  userId?: string;
 }
 
-export function TunerPage({ embedded = false }: TunerPageProps = {}) {
+export function TunerPage({ embedded = false, userId }: TunerPageProps = {}) {
+  const { isKidsMode } = useTheme();
   const [mode, setMode] = useState<TunerMode>('guitar');
   const [lockedString, setLockedString] = useState<GuitarString | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState<ReadingState | null>(null);
+  const kidsTuneMarkedRef = useRef(false);
 
   // Mantém a tela acesa enquanto o microfone estiver ativo
   useWakeLock(isListening);
@@ -212,6 +220,24 @@ export function TunerPage({ embedded = false }: TunerPageProps = {}) {
     : 0;
   const isInTune = Boolean(reading && Math.abs(reading.cents) <= 5);
   const isFlat = Boolean(reading && reading.cents < -5);
+  const isVeryOutOfTune = Boolean(reading && Math.abs(reading.cents) > 22);
+
+  useEffect(() => {
+    if (isKidsMode && isInTune && userId && !kidsTuneMarkedRef.current) {
+      kidsTuneMarkedRef.current = true;
+      void markDailyMissionStep(userId, 'tune').then((res) => {
+        if (res.missionJustCompleted) {
+          playKidsVictoryArpeggio();
+          void confetti({
+            particleCount: 75,
+            spread: 70,
+            origin: { y: 0.65 },
+            colors: ['#F47B20', '#087F9C', '#22C55E', '#A855F7', '#FACC15'],
+          });
+        }
+      });
+    }
+  }, [isInTune, isKidsMode, userId]);
 
   // Ângulo do ponteiro (-65° a +65°)
   const needleAngle = (clampedCents / 50) * 65;
@@ -265,6 +291,20 @@ export function TunerPage({ embedded = false }: TunerPageProps = {}) {
           >
             {error}
           </div>
+        )}
+
+        {isKidsMode && (
+          <FlynMascot
+            mood={isInTune ? 'happy' : isVeryOutOfTune ? 'confused' : 'idle'}
+            size="sm"
+            speech={
+              isInTune
+                ? FLYN_SPEECHES.tuned
+                : isVeryOutOfTune
+                  ? FLYN_SPEECHES.outOfTune
+                  : 'Toque uma corda bem devagarzinho para acordar o violão!'
+            }
+          />
         )}
 
         {/* Mostrador principal */}

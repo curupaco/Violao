@@ -204,3 +204,41 @@ export function playTransitionChime(): void {
     // Ignora caso áudio esteja indisponível
   }
 }
+
+/**
+ * Arpejo alegre de vitória para o Modo Kids (C5 -> E5 -> G5 -> C6) via Web Audio API.
+ */
+export function playKidsVictoryArpeggio(): void {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.1;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.2, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.36);
+    });
+
+    window.setTimeout(() => {
+      if (ctx.state !== 'closed') {
+        void ctx.close();
+      }
+    }, 1100);
+  } catch {
+    // Ignora caso áudio esteja indisponível
+  }
+}

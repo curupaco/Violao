@@ -10,8 +10,15 @@ import {
   X,
 } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
+import { FLYN_SPEECHES, FlynMascot } from '../components/FlynMascot';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
+import { useTheme } from '../hooks/useTheme';
 import { transposeKey } from '../lib/chordpro';
+import {
+  getCachedKidsProgress,
+  hasCompletedMissionToday,
+  loadKidsProgress,
+} from '../services/kidsService';
 import { getCachedSongs, listSongs } from '../services/songsService';
 import {
   SONG_STATUS_LABELS,
@@ -39,8 +46,12 @@ const STATUS_FILTERS: Array<{ value: SongStatus | 'all'; label: string }> = [
 ];
 
 export function RepertoirePage({ userId }: RepertoirePageProps) {
+  const { isKidsMode } = useTheme();
   // Hidratação instantânea do cache local para abertura imediata e uso offline
   const [songs, setSongs] = useState<Song[]>(() => getCachedSongs(userId));
+  const [kidsProgress, setKidsProgress] = useState(() =>
+    getCachedKidsProgress(userId),
+  );
   const [syncing, setSyncing] = useState(true);
   const [isOfflineCache, setIsOfflineCache] = useState(false);
 
@@ -58,22 +69,30 @@ export function RepertoirePage({ userId }: RepertoirePageProps) {
 
   useEffect(() => {
     void fetchSongs();
+    void loadKidsProgress(userId).then(({ progress }) => {
+      setKidsProgress(progress);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
+  const baseSongs = useMemo(() => {
+    if (!isKidsMode) return songs;
+    return songs.filter((s) => Boolean(s.is_kids));
+  }, [songs, isKidsMode]);
+
   const allTags = useMemo(() => {
     const tagSet = new Set<string>();
-    for (const song of songs) {
+    for (const song of baseSongs) {
       for (const tag of song.tags ?? []) {
         if (tag.trim()) tagSet.add(tag.trim());
       }
     }
     return Array.from(tagSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  }, [songs]);
+  }, [baseSongs]);
 
   const filteredSongs = useMemo(() => {
     const q = normalizeText(query.trim());
-    return songs.filter((song) => {
+    return baseSongs.filter((song) => {
       if (statusFilter !== 'all' && song.status !== statusFilter) {
         return false;
       }
@@ -87,7 +106,7 @@ export function RepertoirePage({ userId }: RepertoirePageProps) {
       );
       return haystack.includes(q);
     });
-  }, [songs, query, statusFilter, selectedTag]);
+  }, [baseSongs, query, statusFilter, selectedTag]);
 
   return (
     <div className="min-h-screen bg-zinc-950 pb-28 pt-safe">
@@ -99,8 +118,8 @@ export function RepertoirePage({ userId }: RepertoirePageProps) {
                 Repertório
               </h1>
               <p className="text-xs text-zinc-400">
-                {songs.length}{' '}
-                {songs.length === 1 ? 'música salva' : 'músicas salvas'}
+                {baseSongs.length}{' '}
+                {baseSongs.length === 1 ? 'música salva' : 'músicas salvas'}
               </p>
             </div>
 
@@ -197,33 +216,53 @@ export function RepertoirePage({ userId }: RepertoirePageProps) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 py-4">
+      <main className="mx-auto max-w-2xl space-y-4 px-4 py-4">
+        {isKidsMode && baseSongs.length > 0 && (
+          <FlynMascot
+            mood={hasCompletedMissionToday(kidsProgress) ? 'idle' : 'sleepy'}
+            size="sm"
+            speech={
+              hasCompletedMissionToday(kidsProgress)
+                ? 'Qual música vamos tocar agora?'
+                : FLYN_SPEECHES.sleepy
+            }
+          />
+        )}
+
         {filteredSongs.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 px-6 py-16 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900 text-zinc-500">
-              <Music className="h-6 w-6" />
+          isKidsMode && baseSongs.length === 0 ? (
+            <FlynMascot
+              mood="confused"
+              size="md"
+              speech={FLYN_SPEECHES.emptyKidsList}
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 px-6 py-16 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900 text-zinc-500">
+                <Music className="h-6 w-6" />
+              </div>
+              {songs.length === 0 ? (
+                <>
+                  <h2 className="text-sm font-semibold text-zinc-200">
+                    Seu repertório está vazio
+                  </h2>
+                  <p className="mt-1 max-w-xs text-xs text-zinc-400">
+                    Toque no botão <strong>+</strong> abaixo para cadastrar ou
+                    importar sua primeira cifra em ChordPro.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-sm font-semibold text-zinc-200">
+                    Nenhuma música encontrada
+                  </h2>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    Tente ajustar a busca ou limpar os filtros ativos.
+                  </p>
+                </>
+              )}
             </div>
-            {songs.length === 0 ? (
-              <>
-                <h2 className="text-sm font-semibold text-zinc-200">
-                  Seu repertório está vazio
-                </h2>
-                <p className="mt-1 max-w-xs text-xs text-zinc-400">
-                  Toque no botão <strong>+</strong> abaixo para cadastrar ou
-                  importar sua primeira cifra em ChordPro.
-                </p>
-              </>
-            ) : (
-              <>
-                <h2 className="text-sm font-semibold text-zinc-200">
-                  Nenhuma música encontrada
-                </h2>
-                <p className="mt-1 text-xs text-zinc-400">
-                  Tente ajustar a busca ou limpar os filtros ativos.
-                </p>
-              </>
-            )}
-          </div>
+          )
         ) : (
           <ul className="space-y-2.5">
             {filteredSongs.map((song) => {
@@ -256,6 +295,11 @@ export function RepertoirePage({ userId }: RepertoirePageProps) {
                     </div>
 
                     <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                      {song.one_string && (
+                        <span className="rounded-md bg-[#087F9C] px-2 py-0.5 font-semibold text-white">
+                          1 Corda
+                        </span>
+                      )}
                       {currentKey && (
                         <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono font-semibold text-amber-300">
                           Tom: {currentKey}

@@ -24,7 +24,14 @@ Aplicativo web pessoal (PWA) mobile-first com tema escuro/claro para organizar r
    - Tela unificada com troca rápida entre **Afinador** (detecção de pitch YIN em tempo real, modo Violão `EADGBE` com trava de corda e tom de referência + modo Cromático) e **Metrônomo** (Web Audio lookahead, 30–240 BPM, Tap Tempo, compassos `2/4` a `6/8` e subdivisão).
 
 5. **Ajustes (`/settings`)**
-   - Alternância de tema claro/escuro (também acessível no cabeçalho de todos os módulos), tamanho padrão da fonte, backup do repertório em `.json` e saída da conta.
+   - Alternância de tema claro/escuro (também acessível no cabeçalho de todos os módulos), toggle **Modo Kids (com o Flyn)**, tamanho padrão da fonte, backup do repertório em `.json` e saída da conta.
+
+6. **Modo Kids (com o mascote Flyn)**
+   - Tema exclusivo `data-theme="kids"` com paleta lúdica (creme, laranja, azul petróleo e marinho), sem afetar o modo adulto (`dark`/`light`).
+   - Mascote vetorial em camadas (`FlynMascot.tsx`) com 6 expressões (`idle`, `happy`, `confused`, `beat`, `thumbsup`, `sleepy`) e suporte opcional a sprites `/assets/flyn/flyn-{mood}.webp`.
+   - Dedos coloridos nos diagramas de acordes (`1` azul petróleo, `2` verde, `3` laranja, `4` roxo) + mini legenda.
+   - Filtro por flags `is_kids` e `one_string` (badge **1 Corda**) em músicas e exercícios (incluindo 4 exercícios dedicados de 1 corda).
+   - Gamificação offline-first: **Missão do Dia** em 3 passos (`+3 estrelas`), barra **Treinos da Semana** sem punição, confete (`canvas-confetti`), arpejo de vitória via Web Audio API e **Álbum de 8 Adesivos**.
 
 ## Stack & Arquitetura
 
@@ -32,7 +39,7 @@ Aplicativo web pessoal (PWA) mobile-first com tema escuro/claro para organizar r
 - **PWA / Offline:** `vite-plugin-pwa` (Workbox) + cache local em `localStorage`
 - **Cifras:** `chordsheetjs` (ChordPro, transposição e parser)
 - **PDF:** `pdfjs-dist` (renderização em canvas sob demanda)
-- **Áudio:** Web Audio API (afinador YIN + metrônomo lookahead + notas de referência)
+- **Áudio & Gamificação:** Web Audio API (afinador YIN, metrônomo lookahead e arpejo de vitória) + `canvas-confetti`
 - **Backend / Auth:** Supabase (PostgreSQL + RLS + Supabase Auth)
 - **Hospedagem:** Cloudflare Pages (`public/_redirects`)
 
@@ -53,7 +60,7 @@ flowchart LR
 
 2. Configure o banco de dados no Supabase:
    - Abra o **SQL Editor** do seu projeto Supabase.
-   - Execute todo o script `supabase/schema.sql` (cria as tabelas `songs`, `practice_sessions`, `exercise_progress` e `material_progress` com políticas RLS e `grant`s explícitos para `authenticated`).
+   - Execute todo o script `supabase/schema.sql` (cria as tabelas `songs` com flags `is_kids`/`one_string`, `practice_sessions`, `exercise_progress`, `material_progress` e `kids_progress` com políticas RLS e `grant`s explícitos para `authenticated`).
    - Em **Authentication → Users**, crie o usuário pessoal (e-mail e senha).
 
 3. Configure as variáveis de ambiente:

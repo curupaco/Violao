@@ -21,6 +21,7 @@ import {
 import {
   AcousticRosetteSvg,
   ExercisesPhoneMockup,
+  KidsPhoneMockup,
   MaterialsPhoneMockup,
   RepertoirePhoneMockup,
   ToolsPhoneMockup,
@@ -207,6 +208,10 @@ export function LandingPage() {
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                   12 apostilas organizadas
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  Modo Kids com o Flyn
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
@@ -461,7 +466,54 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Módulo 5: Ajustes & Conforto */}
+            {/* Módulo 5: Modo Kids com o Flyn */}
+            <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="space-y-4 lg:col-span-6">
+                <div className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300">
+                  <Sparkles className="h-4 w-4" />
+                  Modo Kids • Com a raposinha Flyn
+                </div>
+                <h3 className="text-xl font-bold text-zinc-100 sm:text-2xl">
+                  Colorido, lúdico e sem medo de errar para crianças
+                </h3>
+                <p className="text-sm leading-relaxed text-zinc-300">
+                  Com um toque em Ajustes, o aplicativo ganha a paleta alegre do
+                  Flyn, botões maiores e uma trilha diária de 3 passos com
+                  estrelinhas e álbum de 8 adesivos — sem punição se pular um
+                  dia.
+                </p>
+                <ul className="space-y-2 text-xs text-zinc-300 sm:text-sm">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                    <span>
+                      <strong>Dedos coloridos nos acordes:</strong> cada dedo
+                      tem uma cor fixa (1 azul, 2 verde, 3 laranja, 4 roxo) para
+                      facilitar o aprendizado visual.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                    <span>
+                      <strong>Músicas e treinos de 1 corda:</strong> filtre
+                      apenas o conteúdo infantil com o selo{' '}
+                      <em>1 Corda</em>.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                    <span>
+                      <strong>Flyn no Afinador e Metrônomo:</strong> reage com
+                      animações quando a corda afina ou no pulso da batida.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+              <div className="lg:col-span-6">
+                <KidsPhoneMockup />
+              </div>
+            </div>
+
+            {/* Módulo 6: Ajustes & Conforto */}
             <div className="rounded-3xl border border-zinc-800/90 bg-zinc-900/45 p-6 sm:p-8">
               <div className="grid items-center gap-6 md:grid-cols-12">
                 <div className="space-y-2 md:col-span-7">

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import confetti from 'canvas-confetti';
 import {
   ArrowLeft,
+  CheckCircle2,
   Edit3,
   Loader2,
   Minus,
@@ -12,6 +14,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { ChordSheetRenderer } from '../components/ChordSheetRenderer';
+import { FLYN_SPEECHES, FlynMascot } from '../components/FlynMascot';
 import { SongChordsBar } from '../components/SongChordsBar';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useAutoScroll } from '../hooks/useAutoScroll';
@@ -21,12 +24,15 @@ import {
   MIN_FONT_SIZE,
   useChordsBarPreferences,
 } from '../hooks/usePreferences';
+import { useTheme } from '../hooks/useTheme';
 import { useWakeLock } from '../hooks/useWakeLock';
 import {
   extractUniqueChords,
   parseChordPro,
   transposeKey,
 } from '../lib/chordpro';
+import { playKidsVictoryArpeggio } from '../lib/metronome';
+import { markDailyMissionStep } from '../services/kidsService';
 import {
   getCachedSongById,
   getSong,
@@ -41,6 +47,7 @@ interface SongReaderPageProps {
 export function SongReaderPage({ userId }: SongReaderPageProps) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { isKidsMode } = useTheme();
 
   const [song, setSong] = useState<Song | null>(() =>
     id ? getCachedSongById(userId, id) : null,
@@ -52,9 +59,14 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
   const [transposeSteps, setTransposeSteps] = useState<number>(
     song?.transpose_steps ?? 0,
   );
-  const [fontSize, setFontSize] = useState<number>(() =>
-    getStoredDefaultFontSize(),
-  );
+  const [fontSize, setFontSize] = useState<number>(() => {
+    const base = getStoredDefaultFontSize();
+    return isKidsMode ? Math.min(MAX_FONT_SIZE, base + 4) : base;
+  });
+  const [kidsCelebration, setKidsCelebration] = useState<{
+    speech: string;
+    mood: 'happy' | 'thumbsup';
+  } | null>(null);
   const [savingTranspose, setSavingTranspose] = useState(false);
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
   const chordsBar = useChordsBarPreferences();
@@ -97,6 +109,7 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
   });
 
   useEffect(() => {
+    setKidsCelebration(null);
     if (!id) return;
     let active = true;
 
@@ -255,6 +268,11 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
 
           {/* Barra compacta de metadados musicais */}
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            {song.one_string && (
+              <span className="rounded-md bg-[#087F9C] px-2 py-0.5 font-semibold text-white">
+                1 Corda
+              </span>
+            )}
             {currentKey && (
               <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 font-mono font-semibold text-amber-300">
                 Tom: {currentKey}
@@ -299,13 +317,60 @@ export function SongReaderPage({ userId }: SongReaderPageProps) {
       </header>
 
       {/* Corpo da cifra */}
-      <main className="mx-auto max-w-3xl px-4 py-5">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-5">
         <ChordSheetRenderer
           content={song.content}
           transposeSteps={transposeSteps}
           fontSize={fontSize}
           onChordClick={setSelectedChord}
         />
+
+        {isKidsMode && (
+          <div className="space-y-3 pt-2">
+            {kidsCelebration ? (
+              <FlynMascot
+                mood={kidsCelebration.mood}
+                size="sm"
+                speech={kidsCelebration.speech}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await markDailyMissionStep(userId, 'song');
+                  if (res.missionJustCompleted) {
+                    playKidsVictoryArpeggio();
+                    void confetti({
+                      particleCount: 75,
+                      spread: 70,
+                      origin: { y: 0.7 },
+                      colors: ['#F47B20', '#087F9C', '#22C55E', '#A855F7', '#FACC15'],
+                    });
+                    setKidsCelebration({
+                      mood:
+                        res.newlyUnlockedStickers.length > 0
+                          ? 'thumbsup'
+                          : 'happy',
+                      speech:
+                        res.newlyUnlockedStickers.length > 0
+                          ? FLYN_SPEECHES.stickerUnlocked
+                          : FLYN_SPEECHES.missionComplete,
+                    });
+                  } else {
+                    setKidsCelebration({
+                      mood: 'thumbsup',
+                      speech: 'Boa! Música marcada na sua Missão do Dia!',
+                    });
+                  }
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 py-3.5 text-sm font-bold text-zinc-950 shadow-lg transition hover:bg-amber-400"
+              >
+                <CheckCircle2 className="h-5 w-5" />
+                Terminei de tocar!
+              </button>
+            )}
+          </div>
+        )}
       </main>
 
       {/* Barra inferior fixa (operação com uma mão) */}

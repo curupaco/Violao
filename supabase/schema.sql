@@ -203,3 +203,56 @@ create policy "Users can delete their own material progress"
   using (auth.uid() = user_id);
 
 grant select, insert, update, delete on public.material_progress to authenticated;
+
+-- ============================================================================
+-- Modo Kids (com o mascote Flyn): flags em songs + tabela kids_progress
+-- ============================================================================
+
+alter table public.songs
+  add column if not exists is_kids boolean not null default false;
+
+alter table public.songs
+  add column if not exists one_string boolean not null default false;
+
+create table if not exists public.kids_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  kids_mode_enabled boolean not null default false,
+  stars_total integer not null default 0 check (stars_total >= 0),
+  weekly_sessions integer not null default 0 check (weekly_sessions >= 0),
+  weekly_goal integer not null default 5 check (weekly_goal >= 1 and weekly_goal <= 14),
+  stickers_unlocked text[] not null default '{}',
+  last_session_date date,
+  daily_mission_date date,
+  daily_mission_steps text[] not null default '{}',
+  exercise_overrides jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.kids_progress enable row level security;
+
+drop policy if exists "Users can view their own kids progress" on public.kids_progress;
+create policy "Users can view their own kids progress"
+  on public.kids_progress
+  for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert their own kids progress" on public.kids_progress;
+create policy "Users can insert their own kids progress"
+  on public.kids_progress
+  for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update their own kids progress" on public.kids_progress;
+create policy "Users can update their own kids progress"
+  on public.kids_progress
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete their own kids progress" on public.kids_progress;
+create policy "Users can delete their own kids progress"
+  on public.kids_progress
+  for delete
+  using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.kids_progress to authenticated;

@@ -17,7 +17,9 @@ import {
 } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
 import { ExercisePlayer } from '../components/ExercisePlayer';
+import { KidsMissionPanel } from '../components/KidsMissionPanel';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
+import { useTheme } from '../hooks/useTheme';
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
@@ -26,6 +28,12 @@ import {
   EXERCISES,
   getExerciseById,
 } from '../lib/exercisesCatalog';
+import {
+  getCachedKidsProgress,
+  loadKidsProgress,
+  resolveExerciseKidsFlags,
+  saveExerciseKidsOverride,
+} from '../services/kidsService';
 import {
   computePracticeStats,
   getCachedExerciseProgress,
@@ -47,10 +55,12 @@ interface ExercisesPageProps {
 }
 
 export function ExercisesPage({ userId }: ExercisesPageProps) {
+  const { isKidsMode } = useTheme();
   const [activeTab, setActiveTab] = useState<'guided' | 'library'>('guided');
   const [categoryFilter, setCategoryFilter] = useState<ExerciseCategory | 'all'>(
     'all',
   );
+  const [manageKidsMode, setManageKidsMode] = useState(false);
 
   const [sessions, setSessions] = useState<PracticeSessionRecord[]>(() =>
     getCachedPracticeSessions(userId),
@@ -58,6 +68,9 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
   const [progressMap, setProgressMap] = useState<
     Record<string, ExerciseProgressRecord>
   >(() => getCachedExerciseProgress(userId));
+  const [kidsProgress, setKidsProgress] = useState(() =>
+    getCachedKidsProgress(userId),
+  );
   const [fromCache, setFromCache] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
 
@@ -79,14 +92,16 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
   } | null>(null);
 
   const refreshAll = useCallback(async () => {
-    const [practiceRes, songsRes] = await Promise.all([
+    const [practiceRes, songsRes, kidsRes] = await Promise.all([
       loadPracticeData(userId),
       listSongs(userId),
+      loadKidsProgress(userId),
     ]);
     setSessions(practiceRes.sessions);
     setProgressMap(practiceRes.progressMap);
     setFromCache(practiceRes.fromCache);
     setRepertoireSongs(songsRes.songs);
+    setKidsProgress(kidsRes.progress);
   }, [userId]);
 
   useEffect(() => {
@@ -183,6 +198,7 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
         repertoireSongs={repertoireSongs}
         onClose={() => {
           setActivePlayer(null);
+          setKidsProgress(getCachedKidsProgress(userId));
           void refreshAll();
         }}
         onSessionSaved={(updatedMap) => {
@@ -200,10 +216,12 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
           <div className="flex items-center justify-between gap-2">
             <div>
               <h1 className="text-lg font-bold tracking-tight text-zinc-100">
-                Exercícios
+                {isKidsMode ? 'Missões' : 'Exercícios'}
               </h1>
               <p className="text-xs text-zinc-400">
-                Rotina diária e técnica progressiva
+                {isKidsMode
+                  ? 'Missão do Dia e treinos com o Flyn'
+                  : 'Rotina diária e técnica progressiva'}
               </p>
             </div>
 
@@ -221,8 +239,10 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
             </div>
           </div>
 
-          {/* Resumo de progresso */}
-          <div className="grid grid-cols-3 gap-2">
+          {/* Resumo de progresso (modo adulto) */}
+          {!isKidsMode && (
+            <>
+              <div className="grid grid-cols-3 gap-2">
             <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 px-3 py-2">
               <div className="flex items-center gap-1 text-[11px] text-zinc-400">
                 <Flame className="h-3.5 w-3.5 text-amber-400" />
@@ -289,13 +309,26 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
                   : 'text-zinc-400 hover:text-zinc-200',
               ].join(' ')}
             >
-              Biblioteca Livre ({EXERCISES.length})
-            </button>
-          </div>
+                  Biblioteca Livre ({EXERCISES.length})
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </header>
 
       <main className="mx-auto max-w-2xl space-y-4 px-4 py-4">
+        {isKidsMode ? (
+          <KidsMissionPanel
+            userId={userId}
+            kidsProgress={kidsProgress}
+            exerciseProgressMap={progressMap}
+            repertoireSongs={repertoireSongs}
+            onProgressUpdated={setKidsProgress}
+            onStartExercise={startFreeExercise}
+          />
+        ) : (
+          <>
         {/* Histórico recente expansível */}
         {showHistory && (
           <section className="space-y-2 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-3.5">
@@ -465,95 +498,157 @@ export function ExercisesPage({ userId }: ExercisesPageProps) {
         {/* ==================== ABA BIBLIOTECA LIVRE ==================== */}
         {activeTab === 'library' && (
           <div className="space-y-4">
-            {/* Filtros de categoria */}
-            <div className="flex gap-2 overflow-x-auto pb-1">
+            {/* Filtros de categoria + botão para configurar Modo Kids */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                <button
+                  type="button"
+                  onClick={() => setCategoryFilter('all')}
+                  className={[
+                    'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition',
+                    categoryFilter === 'all'
+                      ? 'border-amber-500/60 bg-amber-500 text-zinc-950'
+                      : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700',
+                  ].join(' ')}
+                >
+                  Todos ({EXERCISES.length})
+                </button>
+                {CATEGORY_ORDER.map((cat) => {
+                  const active = categoryFilter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat)}
+                      className={[
+                        'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition',
+                        active
+                          ? 'border-amber-500/60 bg-amber-500 text-zinc-950'
+                          : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700',
+                      ].join(' ')}
+                    >
+                      {CATEGORY_LABELS[cat]}
+                    </button>
+                  );
+                })}
+              </div>
+
               <button
                 type="button"
-                onClick={() => setCategoryFilter('all')}
+                onClick={() => setManageKidsMode((v) => !v)}
                 className={[
-                  'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition',
-                  categoryFilter === 'all'
-                    ? 'border-amber-500/60 bg-amber-500 text-zinc-950'
-                    : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700',
+                  'shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition',
+                  manageKidsMode
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-300'
+                    : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200',
                 ].join(' ')}
               >
-                Todos ({EXERCISES.length})
+                Config. Kids
               </button>
-              {CATEGORY_ORDER.map((cat) => {
-                const active = categoryFilter === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategoryFilter(cat)}
-                    className={[
-                      'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition',
-                      active
-                        ? 'border-amber-500/60 bg-amber-500 text-zinc-950'
-                        : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700',
-                    ].join(' ')}
-                  >
-                    {CATEGORY_LABELS[cat]}
-                  </button>
-                );
-              })}
             </div>
 
             {/* Lista de exercícios */}
             <div className="space-y-2.5">
               {filteredExercises.map((ex) => {
                 const prog = progressMap[ex.id];
+                const flags = resolveExerciseKidsFlags(
+                  ex,
+                  kidsProgress.exercise_overrides,
+                );
+
                 return (
-                  <button
+                  <div
                     key={ex.id}
-                    type="button"
-                    onClick={() => startFreeExercise(ex)}
-                    className="block w-full rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-3.5 text-left transition hover:border-amber-500/40 hover:bg-zinc-900 active:scale-[0.995]"
+                    className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-3.5 transition hover:border-amber-500/40 hover:bg-zinc-900"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">
-                            {CATEGORY_LABELS[ex.category]}
-                          </span>
-                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
-                            Nível {ex.level}
-                          </span>
+                    <button
+                      type="button"
+                      onClick={() => startFreeExercise(ex)}
+                      className="block w-full text-left"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">
+                              {CATEGORY_LABELS[ex.category]}
+                            </span>
+                            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                              Nível {ex.level}
+                            </span>
+                            {flags.oneString && (
+                              <span className="rounded bg-[#087F9C] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                1 Corda
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="mt-1.5 text-sm font-bold text-zinc-100">
+                            {ex.title}
+                          </h3>
+                          <p className="mt-0.5 text-xs text-zinc-400">
+                            {ex.subtitle}
+                          </p>
                         </div>
-                        <h3 className="mt-1.5 text-sm font-bold text-zinc-100">
-                          {ex.title}
-                        </h3>
-                        <p className="mt-0.5 text-xs text-zinc-400">
-                          {ex.subtitle}
-                        </p>
+
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+                          <Play className="h-4 w-4 fill-current" />
+                        </div>
                       </div>
 
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
-                        <Play className="h-4 w-4 fill-current" />
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
+                        <span className="inline-flex items-center gap-1 font-mono text-zinc-300">
+                          <Dumbbell className="h-3 w-3 text-amber-400" />
+                          {prog?.last_bpm ?? ex.defaultBpm} BPM
+                        </span>
+                        <span>•</span>
+                        <span>{ex.defaultMinutes} min</span>
+                        {prog && (
+                          <>
+                            <span>•</span>
+                            <span className="text-emerald-400">
+                              {prog.practice_count}x praticado (máx {prog.best_bpm} BPM)
+                            </span>
+                          </>
+                        )}
                       </div>
-                    </div>
+                    </button>
 
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
-                      <span className="inline-flex items-center gap-1 font-mono text-zinc-300">
-                        <Dumbbell className="h-3 w-3 text-amber-400" />
-                        {prog?.last_bpm ?? ex.defaultBpm} BPM
-                      </span>
-                      <span>•</span>
-                      <span>{ex.defaultMinutes} min</span>
-                      {prog && (
-                        <>
-                          <span>•</span>
-                          <span className="text-emerald-400">
-                            {prog.practice_count}x praticado (máx {prog.best_bpm} BPM)
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  </button>
+                    {manageKidsMode && (
+                      <div className="mt-3 flex flex-wrap gap-4 border-t border-zinc-800/70 pt-2.5">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-zinc-200">
+                          <input
+                            type="checkbox"
+                            checked={flags.isKids}
+                            onChange={(e) => {
+                              void saveExerciseKidsOverride(userId, ex.id, {
+                                is_kids: e.target.checked,
+                              }).then(setKidsProgress);
+                            }}
+                            className="h-3.5 w-3.5 rounded border-zinc-700 accent-amber-500"
+                          />
+                          Mostrar no Modo Kids
+                        </label>
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-zinc-200">
+                          <input
+                            type="checkbox"
+                            checked={flags.oneString}
+                            onChange={(e) => {
+                              void saveExerciseKidsOverride(userId, ex.id, {
+                                one_string: e.target.checked,
+                              }).then(setKidsProgress);
+                            }}
+                            className="h-3.5 w-3.5 rounded border-zinc-700 accent-amber-500"
+                          />
+                          Exercício de 1 corda
+                        </label>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
           </div>
+        )}
+          </>
         )}
       </main>
 

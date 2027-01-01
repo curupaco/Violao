@@ -49,6 +49,8 @@ export interface ExerciseDefinition {
   patternSteps?: PatternStep[];
   defaultChords?: string[];
   defaultBarsPerChord?: 1 | 2 | 4;
+  is_kids?: boolean;
+  one_string?: boolean;
 }
 
 export interface GuidedBlockConfig {

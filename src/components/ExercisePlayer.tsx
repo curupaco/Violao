@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import confetti from 'canvas-confetti';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -14,6 +15,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { useTheme } from '../hooks/useTheme';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { ThemeToggleButton } from './ThemeToggleButton';
 import {
@@ -23,9 +25,11 @@ import {
 } from '../lib/exercisesCatalog';
 import {
   MetronomeEngine,
+  playKidsVictoryArpeggio,
   playTransitionChime,
   type MetronomeTickInfo,
 } from '../lib/metronome';
+import { markDailyMissionStep } from '../services/kidsService';
 import {
   recordPracticeSession,
   updateExerciseBpm,
@@ -38,6 +42,7 @@ import type {
 } from '../types/exercise';
 import type { Song } from '../types/song';
 import { ChordChangeGuide } from './ChordChangeGuide';
+import { FLYN_SPEECHES, FlynMascot } from './FlynMascot';
 import { FretboardGuide } from './FretboardGuide';
 import { PatternGuide } from './PatternGuide';
 
@@ -70,7 +75,12 @@ export function ExercisePlayer({
   onSessionSaved,
 }: ExercisePlayerProps) {
   const [blocks] = useState<GuidedBlockConfig[]>(initialBlocks);
+  const { isKidsMode } = useTheme();
   const [blockIndex, setBlockIndex] = useState(0);
+  const [kidsFinishFeedback, setKidsFinishFeedback] = useState<{
+    mood: 'happy' | 'thumbsup';
+    speech: string;
+  } | null>(null);
 
   const currentBlock = blocks[blockIndex] ?? blocks[0];
   const exercise: ExerciseDefinition = useMemo(
@@ -195,11 +205,40 @@ export function ExercisePlayer({
           exercises: items,
         });
         onSessionSaved(res.progressMap);
+        if (isKidsMode) {
+          const missionRes = await markDailyMissionStep(userId, 'exercise');
+          if (missionRes.missionJustCompleted) {
+            playKidsVictoryArpeggio();
+            void confetti({
+              particleCount: 75,
+              spread: 70,
+              origin: { y: 0.65 },
+              colors: ['#F47B20', '#087F9C', '#22C55E', '#A855F7', '#FACC15'],
+            });
+            if (missionRes.newlyUnlockedStickers.length > 0) {
+              setKidsFinishFeedback({
+                mood: 'thumbsup',
+                speech: FLYN_SPEECHES.stickerUnlocked,
+              });
+            } else {
+              setKidsFinishFeedback({
+                mood: 'happy',
+                speech: FLYN_SPEECHES.missionComplete,
+              });
+            }
+          } else {
+            setKidsFinishFeedback({
+              mood: 'thumbsup',
+              speech:
+                'Treino salvo! Falta pouco para completar a Missão do Dia!',
+            });
+          }
+        }
       } finally {
         setSavingResult(false);
       }
     },
-    [mode, onSessionSaved, userId],
+    [isKidsMode, mode, onSessionSaved, userId],
   );
 
   const handleCompleteCurrentBlock = useCallback(() => {
@@ -320,10 +359,21 @@ export function ExercisePlayer({
           <div className="flex justify-end">
             <ThemeToggleButton />
           </div>
-          <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
-              <CheckCircle2 className="h-7 w-7" />
-            </div>
+          <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-3">
+            {isKidsMode ? (
+              <FlynMascot
+                mood={kidsFinishFeedback?.mood ?? 'thumbsup'}
+                size="md"
+                speech={
+                  kidsFinishFeedback?.speech ??
+                  'Treino concluído! Salvando suas estrelinhas...'
+                }
+              />
+            ) : (
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
+                <CheckCircle2 className="h-7 w-7" />
+              </div>
+            )}
             <h1 className="text-xl font-bold text-zinc-100">
               Treino concluído!
             </h1>
@@ -568,7 +618,7 @@ export function ExercisePlayer({
                 onClick={handleTapTempo}
                 className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-amber-500/40"
               >
-                Tap Tempo
+                {isKidsMode ? 'Batida' : 'Tap Tempo'}
               </button>
               <button
                 type="button"
@@ -614,7 +664,9 @@ export function ExercisePlayer({
                 <span className="font-mono text-2xl font-extrabold text-amber-400">
                   {bpm}
                 </span>
-                <span className="ml-1 text-xs text-zinc-400">BPM</span>
+                <span className="ml-1 text-xs text-zinc-400">
+                  {isKidsMode ? 'Velocidade' : 'BPM'}
+                </span>
               </div>
 
               <div className="flex items-center gap-1">

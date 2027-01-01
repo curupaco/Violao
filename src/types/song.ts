@@ -14,6 +14,8 @@ export interface Song {
   scroll_speed: number;
   status: SongStatus;
   tags: string[];
+  is_kids?: boolean;
+  one_string?: boolean;
   updated_at: string;
 }
 
@@ -33,6 +35,8 @@ export type SongPatch = Partial<
     | 'scroll_speed'
     | 'status'
     | 'tags'
+    | 'is_kids'
+    | 'one_string'
   >
 >;
 

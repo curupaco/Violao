@@ -68,6 +68,8 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
   const [strummingPattern, setStrummingPattern] = useState('');
   const [status, setStatus] = useState<SongStatus>('learning');
   const [tagsInput, setTagsInput] = useState('');
+  const [isKids, setIsKids] = useState(false);
+  const [oneString, setOneString] = useState(false);
   const [content, setContent] = useState('');
 
   useEffect(() => {
@@ -83,6 +85,8 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
       setStrummingPattern(song.strumming_pattern ?? '');
       setStatus(song.status);
       setTagsInput((song.tags ?? []).join(', '));
+      setIsKids(Boolean(song.is_kids));
+      setOneString(Boolean(song.one_string));
       setContent(song.content);
     };
 
@@ -222,6 +226,8 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
           strumming_pattern: strummingPattern || null,
           status,
           tags: parsedTags,
+          is_kids: isKids,
+          one_string: oneString,
         });
         navigate(`/songs/${id}`, { replace: true });
       } else {
@@ -237,6 +243,8 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
           scroll_speed: 2,
           status,
           tags: parsedTags,
+          is_kids: isKids,
+          one_string: oneString,
         });
         navigate(`/songs/${created.id}`, { replace: true });
       }
@@ -495,6 +503,28 @@ export function SongEditorPage({ userId }: SongEditorPageProps) {
                   className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/60 focus:outline-none"
                 />
               </div>
+            </div>
+
+            <div className="flex flex-wrap gap-4 border-t border-zinc-800/70 pt-3">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-200">
+                <input
+                  type="checkbox"
+                  checked={isKids}
+                  onChange={(e) => setIsKids(e.target.checked)}
+                  className="h-4 w-4 rounded border-zinc-700 accent-amber-500"
+                />
+                Mostrar no Modo Kids
+              </label>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-200">
+                <input
+                  type="checkbox"
+                  checked={oneString}
+                  onChange={(e) => setOneString(e.target.checked)}
+                  className="h-4 w-4 rounded border-zinc-700 accent-amber-500"
+                />
+                Música de 1 corda
+              </label>
             </div>
           </section>
 

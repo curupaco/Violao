@@ -6,12 +6,13 @@ import {
   Grid2X2,
   X,
 } from 'lucide-react';
+import { useTheme } from '../hooks/useTheme';
 import type {
   ChordsDockPosition,
   ChordsViewMode,
 } from '../hooks/usePreferences';
 import { getChordDiagram } from '../lib/chordDiagrams';
-import { ChordDiagram } from './ChordDiagram';
+import { ChordDiagram, KidsFingerLegend } from './ChordDiagram';
 
 interface SongChordsBarProps {
   chords: string[];
@@ -38,6 +39,7 @@ export function SongChordsBar({
   selectedChord,
   onSelectChord,
 }: SongChordsBarProps) {
+  const { isKidsMode } = useTheme();
   const items = useMemo(
     () =>
       chords.map((name) => ({
@@ -122,6 +124,12 @@ export function SongChordsBar({
           </div>
         </div>
 
+        {viewMode !== 'hidden' && isKidsMode && (
+          <div className="mt-2">
+            <KidsFingerLegend />
+          </div>
+        )}
+
         {viewMode !== 'hidden' && (
           <div
             className={
@@ -195,7 +203,8 @@ export function SongChordsBar({
                 </button>
               </div>
 
-              <div className="flex justify-center rounded-xl border border-zinc-800/80 bg-zinc-900/50 py-4">
+              <div className="flex flex-col items-center gap-3 rounded-xl border border-zinc-800/80 bg-zinc-900/50 py-4">
+                {isKidsMode && <KidsFingerLegend />}
                 {activeItem.diagram ? (
                   <ChordDiagram diagram={activeItem.diagram} size="lg" />
                 ) : (
